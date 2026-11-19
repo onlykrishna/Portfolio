@@ -1,5 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Play, Pause } from 'lucide-react';
+import React, { useEffect, useRef, useCallback } from 'react';
 
 interface Character {
   cell: number;           // base character index (0..104)
@@ -18,13 +17,11 @@ const T = (e: number): number => {
 };
 
 export const CrowdScene: React.FC = () => {
-  const containerRef = useRef<HTMLButtonElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const backCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const frontCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
-  const [imagesLoaded, setImagesLoaded] = useState<boolean>(false);
-
+  const imagesLoadedRef = useRef<boolean>(false);
   const animFrameRef = useRef<number | null>(null);
   const elapsedRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
@@ -45,7 +42,7 @@ export const CrowdScene: React.FC = () => {
       img.onload = () => {
         loaded++;
         if (loaded === 7) {
-          setImagesLoaded(true);
+          imagesLoadedRef.current = true;
         }
       };
       images.push(img);
@@ -90,14 +87,14 @@ export const CrowdScene: React.FC = () => {
     frontCharactersRef.current = frontList;
   }, []);
 
-  // Animation render loop
+  // Animation render loop - runs continuously and permanently
   const render = useCallback(
     (timestamp: number) => {
       const container = containerRef.current;
       const backCanvas = backCanvasRef.current;
       const frontCanvas = frontCanvasRef.current;
 
-      if (!container || !backCanvas || !frontCanvas || !imagesLoaded) {
+      if (!container || !backCanvas || !frontCanvas || !imagesLoadedRef.current) {
         animFrameRef.current = requestAnimationFrame(render);
         return;
       }
@@ -106,9 +103,8 @@ export const CrowdScene: React.FC = () => {
       const dt = Math.min((timestamp - lastTimeRef.current) / 1000, 0.1);
       lastTimeRef.current = timestamp;
 
-      if (isPlaying) {
-        elapsedRef.current += dt;
-      }
+      // Always advance time permanently
+      elapsedRef.current += dt;
       const timeSec = elapsedRef.current;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -162,7 +158,7 @@ export const CrowdScene: React.FC = () => {
           // Realistic cosine walking bobbing
           const bobPhase = (timeSec * char.speed + 10 * char.phase) * Math.PI * 3.5;
           const bobAmp = isForeground ? 5 : 3.5;
-          const bobbingY = isPlaying ? (1 - Math.cos(bobPhase)) * bobAmp : 0;
+          const bobbingY = (1 - Math.cos(bobPhase)) * bobAmp;
 
           // Slicing from the 7 sprite sheets (15 characters per sheet, 5 cols x 3 rows)
           const charId = (char.cell + 37 * loopCount) % 105;
@@ -199,7 +195,7 @@ export const CrowdScene: React.FC = () => {
 
       animFrameRef.current = requestAnimationFrame(render);
     },
-    [imagesLoaded, isPlaying, initCharacters]
+    [initCharacters]
   );
 
   useEffect(() => {
@@ -210,30 +206,22 @@ export const CrowdScene: React.FC = () => {
   }, [render]);
 
   return (
-    <button
+    <div
       ref={containerRef}
-      type="button"
-      onClick={() => setIsPlaying((prev) => !prev)}
-      className="footer-crowd-scene group/scene"
-      aria-label={`KRISHNA. ${isPlaying ? 'Pause' : 'Resume'} crowd animation`}
-      title={isPlaying ? 'Click to pause crowd animation' : 'Click to resume crowd animation'}
+      className="footer-crowd-scene relative w-full overflow-hidden select-none border-t border-b border-white/[0.08]"
       style={{
         width: '100%',
         minHeight: '340px',
         height: 'clamp(340px, 42vh, 440px)',
-        backgroundColor: '#ffffff',
+        backgroundColor: '#080B0A',
         position: 'relative',
-        overflow: 'hidden',
-        border: 0,
-        padding: 0,
         margin: '14px 0 0 0',
+        padding: 0,
         display: 'block',
-        cursor: 'pointer',
-        WebkitTapHighlightColor: 'transparent',
         isolation: 'isolate',
       }}
     >
-      {/* ── Giant Architectural Watermark: KRISHNA. ── */}
+      {/* ── Giant Architectural Watermark: KRISHNA. in Dark Mode Theme ── */}
       <span
         className="footer-crowd-name"
         aria-hidden="true"
@@ -244,7 +232,7 @@ export const CrowdScene: React.FC = () => {
           width: '100%',
           textAlign: 'center',
           letterSpacing: '-0.04em',
-          color: '#ececec',
+          color: 'rgba(255, 255, 255, 0.045)',
           userSelect: 'none',
           WebkitUserSelect: 'none',
           fontSize: 'clamp(100px, 22.7vw, 370px)',
@@ -257,7 +245,12 @@ export const CrowdScene: React.FC = () => {
         KRISHNA.
       </span>
 
-      {/* ── Back Canvas Layer (Pedestrians behind Krishna) ── */}
+      {/* Subtle Lime Accent Glow at Ground Line */}
+      <div 
+        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-12 bg-[#B7F34A]/[0.05] blur-2xl pointer-events-none z-0" 
+      />
+
+      {/* ── Back Canvas Layer (Pedestrians behind Krishna, inverted for Dark Theme) ── */}
       <canvas
         ref={backCanvasRef}
         style={{
@@ -267,6 +260,7 @@ export const CrowdScene: React.FC = () => {
           height: '100%',
           zIndex: 1,
           pointerEvents: 'none',
+          filter: 'invert(1) contrast(1.1) brightness(1.2)',
         }}
       />
 
@@ -286,10 +280,11 @@ export const CrowdScene: React.FC = () => {
           objectFit: 'contain',
           pointerEvents: 'none',
           zIndex: 2,
+          filter: 'invert(1) contrast(1.1) brightness(1.25) drop-shadow(0 0 14px rgba(183, 243, 74, 0.35))',
         }}
       />
 
-      {/* ── Front Canvas Layer (Pedestrians in front of Krishna) ── */}
+      {/* ── Front Canvas Layer (Pedestrians in front of Krishna, inverted for Dark Theme) ── */}
       <canvas
         ref={frontCanvasRef}
         style={{
@@ -299,23 +294,9 @@ export const CrowdScene: React.FC = () => {
           height: '100%',
           zIndex: 3,
           pointerEvents: 'none',
+          filter: 'invert(1) contrast(1.1) brightness(1.2)',
         }}
       />
-
-      {/* ── Interactive Play / Pause Pill (Visible on hover) ── */}
-      <div className="absolute top-4 right-4 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md text-white text-xs font-mono opacity-0 group-hover/scene:opacity-100 transition-opacity duration-200 pointer-events-none">
-        {isPlaying ? (
-          <>
-            <Pause className="w-3.5 h-3.5 text-[#B7F34A]" />
-            <span>Pause Crowd</span>
-          </>
-        ) : (
-          <>
-            <Play className="w-3.5 h-3.5 text-[#B7F34A]" />
-            <span>Resume Crowd</span>
-          </>
-        )}
-      </div>
-    </button>
+    </div>
   );
 };

@@ -21,7 +21,7 @@ export const Footer: React.FC = () => {
   ];
 
   return (
-    <footer className="relative bg-[#000000] text-[#f8f7f4] pt-14 sm:pt-20 pb-0 overflow-hidden border-t border-white/[0.08]">
+    <footer className="relative bg-[#080B0A] text-[#f8f7f4] pt-14 sm:pt-20 pb-0 overflow-hidden border-t border-white/[0.08]">
       {/* ── Top Section: 3-Column Identity & Navigation ── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 items-start">
@@ -98,9 +98,9 @@ export const Footer: React.FC = () => {
       <CrowdScene />
 
       {/* ── Bottom Caption Row ── */}
-      <div className="w-full bg-[#000000] border-t border-[#282828] py-4">
+      <div className="w-full bg-[#080B0A] border-t border-white/[0.08] py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          <small className="text-[11px] font-mono text-[#b5b5b5] tracking-wide">
+          <small className="text-[11px] font-mono text-[#A1AAA3] tracking-wide">
             Finally, some traffic on my website.
           </small>
         </div>
