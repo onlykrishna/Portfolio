@@ -1,10 +1,31 @@
 <!doctype html>
-<html lang="en" class="dark scroll-smooth">
+<html lang="en" class="dark scroll-smooth overflow-x-hidden">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/km-icon.svg" />
+    <link rel="canonical" href="https://krishnamaurya.dev/" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#080B0A" />
+
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('km-portfolio-theme');
+          var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          var theme = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+          var root = document.documentElement;
+          if (theme === 'dark') {
+            root.classList.add('dark');
+            root.classList.remove('light');
+          } else {
+            root.classList.remove('dark');
+            root.classList.add('light');
+          }
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#080B0A' : '#F6F8F6');
+        } catch (e) {}
+      })();
+    </script>
 
     <title>Krishna Maurya | Software Engineer | AI &amp; Full-Stack Developer</title>
     <meta name="description" content="Portfolio of Krishna Maurya — Software Engineer specializing in AI Engineering, Cross-Platform Mobile (Flutter), Backend Architecture (FastAPI, Node.js), and Full-Stack systems." />
@@ -16,14 +37,14 @@
     <meta property="og:url" content="https://krishnamaurya.dev/" />
     <meta property="og:title" content="Krishna Maurya | Software Engineer | AI &amp; Full-Stack Developer" />
     <meta property="og:description" content="Building Intelligent Products. Engineering Real-World Solutions. Explore AI pipelines, Flutter applications, and backend systems." />
-    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image" content="https://krishnamaurya.dev/og-image.png" />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://krishnamaurya.dev/" />
-    <meta property="twitter:title" content="Krishna Maurya | Software Engineer | AI &amp; Full-Stack Developer" />
-    <meta property="twitter:description" content="Building Intelligent Products. Engineering Real-World Solutions." />
-    <meta property="twitter:image" content="/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://krishnamaurya.dev/" />
+    <meta name="twitter:title" content="Krishna Maurya | Software Engineer | AI &amp; Full-Stack Developer" />
+    <meta name="twitter:description" content="Building Intelligent Products. Engineering Real-World Solutions." />
+    <meta name="twitter:image" content="https://krishnamaurya.dev/og-image.png" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,7 +94,7 @@
     }
     </script>
   </head>
-  <body class="bg-[#080B0A] text-[#F5F7F5] selection:bg-[#B7F34A]/25 selection:text-[#B7F34A] antialiased overflow-x-hidden">
+  <body class="bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-[#B7F34A]/25 selection:text-[var(--accent-ink)] antialiased overflow-x-hidden transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

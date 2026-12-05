@@ -126,7 +126,7 @@ export const projects: Project[] = [
       'Google ML Kit'
     ],
     links: {
-      github: 'https://github.com/onlykrishna',
+      github: 'https://github.com/onlykrishna/local_llms',
     },
     visualType: 'on-device-ai',
     tags: ['On-Device AI', 'Flutter', 'llama.cpp', 'ObjectBox', 'YOLOv8']
