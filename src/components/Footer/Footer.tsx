@@ -107,9 +107,9 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
       {/* Interactive Crowd Scene */}
       <CrowdScene theme={theme} />
 
-      {/* Bottom Caption & Easter Egg Row */}
-      <div className="w-full bg-[var(--bg-primary)] border-t border-[var(--border-subtle)] py-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
+      {/* Bottom Caption & Easter Egg Row (clearance for floating Ask AI button) */}
+      <div className="w-full bg-[var(--bg-primary)] border-t border-[var(--border-subtle)] pt-4 pb-16 sm:py-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 sm:pr-40 lg:pr-44 flex flex-wrap items-center justify-between gap-2">
           <small className="text-[11px] font-mono text-[var(--text-secondary)] tracking-wide">
             Finally, some traffic on my website.
           </small>

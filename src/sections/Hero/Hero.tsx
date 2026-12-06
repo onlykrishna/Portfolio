@@ -32,11 +32,11 @@ const ROTATING_TITLES = [
   'On-Device AI & RAG Engineer',
 ];
 
-const FLOATING_STACK = [
-  { label: 'Flutter', pos: '-top-3 -left-6 sm:-left-10', delay: 0 },
-  { label: 'React / TS', pos: 'top-8 -right-6 sm:-right-12', delay: 0.4 },
-  { label: 'FastAPI', pos: 'bottom-10 -left-7 sm:-left-12', delay: 0.8 },
-  { label: 'LLMs & RAG', pos: '-bottom-3 -right-5 sm:-right-10', delay: 1.2 },
+const STACK_PILLS = [
+  'Flutter & Dart',
+  'React / TypeScript',
+  'FastAPI & Python',
+  'LLMs & Local RAG',
 ];
 
 export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
@@ -97,7 +97,7 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
       {/* Lazy-loaded Interactive 3D Neural Globe (Desktop + Full Motion) */}
       {enable3D && (
         <div
-          className="hidden lg:block absolute right-[-60px] xl:right-6 top-20 w-[440px] h-[440px] opacity-65 pointer-events-none z-0"
+          className="hidden xl:block absolute right-4 top-20 w-[380px] h-[380px] opacity-40 pointer-events-none z-0"
           aria-hidden="true"
         >
           <Suspense fallback={null}>
@@ -134,17 +134,17 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
                 // Building Intelligent Digital Products
               </p>
 
-              <h1 className="font-display text-4xl sm:text-6xl xl:text-7xl font-bold tracking-tight leading-[1.03]">
+              <h1 className="font-display text-[clamp(2.25rem,7vw,4.5rem)] font-bold tracking-tight leading-[1.04]">
                 <span className="sr-only">Krishna Maurya</span>
                 <span aria-hidden="true" className="inline-flex flex-wrap justify-center lg:justify-start">
                   {nameChars.map((ch, idx) => (
                     <motion.span
                       key={idx}
-                      initial={motionLevel === 'full' ? { opacity: 0, y: 20 } : false}
+                      initial={motionLevel === 'full' ? { opacity: 0, y: 14 } : false}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{
-                        duration: 0.45,
-                        delay: motionLevel === 'full' ? idx * 0.028 : 0,
+                        duration: 0.35,
+                        delay: motionLevel === 'full' ? idx * 0.02 : 0,
                         ease: SPRING_EASE,
                       }}
                       className="animate-gradient-text inline-block"
@@ -156,21 +156,21 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
               </h1>
 
               {/* Dynamic Rotating Role Subtitle */}
-              <div className="h-9 sm:h-10 flex items-center justify-center lg:justify-start overflow-hidden">
-                <span className="font-mono text-sm sm:text-lg text-[var(--accent-ink)] mr-2 font-bold">&gt;</span>
+              <div className="min-h-[2.75rem] flex items-center justify-center lg:justify-start">
+                <span className="font-mono text-sm sm:text-lg text-[var(--accent-ink)] mr-2 font-bold shrink-0">&gt;</span>
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={ROTATING_TITLES[roleIndex]}
-                    initial={motionLevel === 'minimal' ? false : { opacity: 0, y: 12 }}
+                    initial={motionLevel === 'minimal' ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    transition={{ duration: 0.35, ease: SPRING_EASE }}
-                    className="font-mono text-base sm:text-xl font-semibold text-[var(--text-primary)]"
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.28, ease: SPRING_EASE }}
+                    className="font-mono text-[clamp(0.875rem,3vw,1.25rem)] font-semibold text-[var(--text-primary)] leading-snug"
                   >
                     {ROTATING_TITLES[roleIndex]}
                   </motion.span>
                 </AnimatePresence>
-                <span className="inline-block w-2 h-5 bg-[var(--accent)] animate-pulse ml-1.5" aria-hidden="true" />
+                <span className="inline-block w-2 h-4 sm:h-5 bg-[var(--accent)] animate-pulse ml-1.5 shrink-0" aria-hidden="true" />
               </div>
             </div>
 
@@ -182,13 +182,13 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
             </p>
 
             {/* Primary Magnetic CTAs */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 pt-1">
               <Magnetic motionLevel={motionLevel}>
                 <button
                   type="button"
                   onClick={() => scrollTo('projects')}
                   data-cursor-label="EXPLORE"
-                  className="wave-target wave-accent-btn group inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-bold transition-all shadow-glow hover:shadow-glow-lg"
+                  className="wave-target wave-accent-btn group inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[var(--accent)] text-[var(--accent-contrast)] text-xs sm:text-sm font-bold transition-all shadow-glow hover:shadow-glow-lg"
                 >
                   <Sparkles className="w-4 h-4" />
                   <WaveText text="Explore My Work" />
@@ -201,7 +201,7 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
                   href="/Krishna_Maurya_Resume.pdf"
                   download="Krishna_Maurya_Resume.pdf"
                   data-cursor-label="PDF"
-                  className="wave-target inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl glass-surface text-[var(--text-primary)] text-sm font-semibold border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-all shadow-sm"
+                  className="wave-target inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-2xl glass-surface text-[var(--text-primary)] text-xs sm:text-sm font-semibold border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-all shadow-sm"
                 >
                   <Download className="w-4 h-4 text-[var(--accent-ink)]" />
                   <WaveText text="Download Resume" />
@@ -213,7 +213,7 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
                   type="button"
                   onClick={() => scrollTo('contact')}
                   data-cursor-label="CONNECT"
-                  className="wave-target inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm font-medium border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors"
+                  className="wave-target inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-2xl bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs sm:text-sm font-medium border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors"
                 >
                   <WaveText text="Contact Me" />
                 </button>
@@ -261,65 +261,61 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
             </div>
           </div>
 
-          {/* Right Column: Layered Glass Portrait & Floating Stack Card (5 cols) */}
+          {/* Right Column: Layered Glass Portrait & Docked Stack Matrix (5 cols) */}
           <div className="lg:col-span-5 flex flex-col items-center">
             <motion.div
-              initial={motionLevel === 'minimal' ? false : { opacity: 0, scale: 0.94 }}
+              initial={motionLevel === 'minimal' ? false : { opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.65, delay: 0.15, ease: SPRING_EASE }}
-              className="relative w-64 sm:w-72 md:w-80"
+              transition={{ duration: 0.45, delay: 0.08, ease: SPRING_EASE }}
+              className="relative w-full max-w-[320px] sm:max-w-[340px]"
             >
               {/* Subtle Glowing Ring */}
               <div
-                className="absolute -inset-3 rounded-[2rem] opacity-35 blur-2xl pointer-events-none"
+                className="absolute -inset-2 rounded-[2rem] opacity-30 blur-2xl pointer-events-none"
                 style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }}
                 aria-hidden="true"
               />
 
               {/* Glass Portrait Card */}
-              <div className="relative rounded-3xl p-3 glass-surface border border-[var(--border-accent)] shadow-2xl">
+              <div className="relative rounded-3xl p-3 glass-surface border border-[var(--border-accent)] shadow-2xl space-y-3">
                 <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[var(--bg-secondary)]">
                   <img
-                    src="/krishna_linkedin.jpg"
+                    src="/krishna_portrait.jpg"
+                    srcSet="/krishna_portrait_sm.jpg 400w, /krishna_portrait.jpg 640w"
+                    sizes="(max-width: 640px) 280px, 320px"
                     alt="Krishna Maurya — Software Engineer"
                     width={320}
                     height={400}
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
                     className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
-                  <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-black/70 backdrop-blur-md border border-white/15 flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-bold text-white">Krishna Maurya</p>
-                      <p className="text-[10px] font-mono text-[#38BDF8]">B.Tech CSE · 8.56 CGPA</p>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-black/75 backdrop-blur-md border border-white/15 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white truncate">Krishna Maurya</p>
+                      <p className="text-[10px] font-mono text-[#38BDF8] truncate">B.Tech CSE · 8.56 CGPA</p>
                     </div>
-                    <span className="px-2 py-0.5 rounded-md bg-white/10 text-white text-[10px] font-mono">
+                    <span className="px-2 py-0.5 rounded-md bg-white/15 text-white text-[10px] font-mono shrink-0">
                       krishnamaurya.tech
                     </span>
                   </div>
                 </div>
-              </div>
 
-              {/* Floating Tech Badges */}
-              {FLOATING_STACK.map((badge) => (
-                <motion.div
-                  key={badge.label}
-                  animate={
-                    motionLevel === 'full'
-                      ? { y: [0, -6, 0] }
-                      : undefined
-                  }
-                  transition={{
-                    duration: 4.5,
-                    delay: badge.delay,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                  }}
-                  className={`hidden sm:flex absolute ${badge.pos} items-center gap-1.5 px-3 py-1.5 rounded-xl glass-surface border border-[var(--border-accent)] shadow-lg text-[11px] font-mono font-semibold text-[var(--text-primary)] z-20`}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-                  {badge.label}
-                </motion.div>
-              ))}
+                {/* Docked 2x2 Stack Indicators (never overlaps image or caption) */}
+                <div className="grid grid-cols-2 gap-1.5">
+                  {STACK_PILLS.map((label) => (
+                    <div
+                      key={label}
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--bg-secondary)]/80 border border-[var(--border-subtle)] text-[11px] font-mono font-medium text-[var(--text-primary)] truncate"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
+                      <span className="truncate">{label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </motion.div>
           </div>
 
@@ -360,7 +356,7 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
       </div>
 
       {/* Animated Scroll Indicator */}
-      <div className="relative z-10 flex justify-center pt-4">
+      <div className="relative z-10 flex justify-center pt-4 pb-12 sm:pb-2">
         <button
           type="button"
           onClick={() => scrollTo('about')}

@@ -300,7 +300,7 @@ export const CrowdScene: React.FC<CrowdSceneProps> = ({ theme }) => {
           color: 'var(--crowd-watermark)',
           userSelect: 'none',
           WebkitUserSelect: 'none',
-          fontSize: 'clamp(80px, 21vw, 350px)',
+          fontSize: 'clamp(42px, 16.5vw, 300px)',
           fontWeight: 800,
           lineHeight: 1,
           pointerEvents: 'none',
@@ -333,23 +333,27 @@ export const CrowdScene: React.FC<CrowdSceneProps> = ({ theme }) => {
         }}
       />
 
-      {/* Center Standing Developer Figure (centered via flex container, immune to transform overrides) */}
+      {/* Center Standing Developer Figure (lazy-loaded on footer intersection) */}
       <div
         className="absolute inset-x-0 bottom-3 flex justify-center pointer-events-none"
         style={{ zIndex: 2, height: 'min(365px, calc(100% - 24px))' }}
       >
-        <img
-          src="/footer/person-standing.webp"
-          alt="Krishna Maurya"
-          width={375}
-          height={1400}
-          className="footer-crowd-portrait h-full w-auto object-contain"
-          style={{
-            filter: isDark
-              ? 'invert(1) contrast(1.1) brightness(1.25) drop-shadow(0 0 14px rgba(183, 243, 74, 0.35))'
-              : 'contrast(1.15) brightness(0.95) drop-shadow(0 2px 10px rgba(54, 94, 7, 0.25))',
-          }}
-        />
+        {shouldLoadAssets && (
+          <img
+            src="/footer/person-standing.webp"
+            alt="Krishna Maurya"
+            width={375}
+            height={1400}
+            loading="lazy"
+            decoding="async"
+            className="footer-crowd-portrait h-full w-auto object-contain"
+            style={{
+              filter: isDark
+                ? 'invert(1) contrast(1.1) brightness(1.25) drop-shadow(0 0 14px rgba(183, 243, 74, 0.35))'
+                : 'contrast(1.15) brightness(0.95) drop-shadow(0 2px 10px rgba(54, 94, 7, 0.25))',
+            }}
+          />
+        )}
       </div>
 
       {/* Front Canvas Layer */}

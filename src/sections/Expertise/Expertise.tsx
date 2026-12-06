@@ -83,23 +83,25 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
     [selectedNode]
   );
 
-  // Compute radial coordinates in a 680x500 SVG space
+  // Compute guaranteed non-overlapping radial coordinates in a 800x580 SVG space
   const nodePositions = useMemo(() => {
-    const cx = 340;
-    const cy = 250;
+    const cx = 400;
+    const cy = 290;
     const map: Record<string, { x: number; y: number; gx: number; gy: number }> = {};
 
     DOMAIN_GROUPS.forEach((group) => {
       const rad = (group.angleDeg * Math.PI) / 180;
-      const gx = cx + Math.cos(rad) * 112;
-      const gy = cy + Math.sin(rad) * 96;
+      const gx = cx + Math.cos(rad) * 108;
+      const gy = cy + Math.sin(rad) * 86;
       const groupNodes = TECH_NODES.filter((n) => n.group === group.id);
-      const spread = 0.42;
+      const count = groupNodes.length;
+      const spread = count >= 4 ? 0.27 : 0.34;
       groupNodes.forEach((node, idx) => {
-        const offset = (idx - (groupNodes.length - 1) / 2) * spread;
+        const offset = (idx - (count - 1) / 2) * spread;
         const a = rad + offset;
-        const rx = 228;
-        const ry = 186;
+        const isOuter = idx % 2 === 0;
+        const rx = isOuter ? 306 : 210;
+        const ry = isOuter ? 242 : 168;
         map[node.id] = {
           x: cx + Math.cos(a) * rx,
           y: cy + Math.sin(a) * ry,
@@ -119,7 +121,7 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
   return (
     <section
       id="expertise"
-      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-hidden"
+      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -141,14 +143,14 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
 
           {/* Left: Interactive Radial Node Graph (7 cols on desktop, compact interactive selector on mobile) */}
           <div className="lg:col-span-7 space-y-4">
-            {/* Desktop & Tablet SVG Constellation */}
-            <div className="hidden md:block relative rounded-3xl glass-surface border border-[var(--border-subtle)] p-4 overflow-hidden glow-card">
+            {/* Desktop SVG Constellation */}
+            <div className="hidden lg:block relative rounded-3xl glass-surface border border-[var(--border-subtle)] p-4 overflow-hidden glow-card">
               <div className="flex items-center justify-between px-2 pb-2 text-[11px] font-mono text-[var(--text-muted)]">
                 <span>NODE_GRAPH // CLICK OR HOVER NODE</span>
                 <span className="text-[var(--accent-ink)]">ACTIVE: {selectedNode.label.toUpperCase()}</span>
               </div>
 
-              <svg viewBox="0 0 680 500" className="w-full h-auto select-none" role="img" aria-label="Interactive technology constellation centered on Krishna">
+              <svg viewBox="0 0 800 580" className="w-full h-auto select-none" role="img" aria-label="Interactive technology constellation centered on Krishna">
                 {/* Hub-to-Domain & Domain-to-Tech Edges */}
                 {TECH_NODES.map((node) => {
                   const pos = nodePositions[node.id];
@@ -156,8 +158,8 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
                   return (
                     <g key={`edge-${node.id}`}>
                       <line
-                        x1={340}
-                        y1={250}
+                        x1={400}
+                        y1={290}
                         x2={pos.gx}
                         y2={pos.gy}
                         stroke="var(--border-strong)"
@@ -200,8 +202,8 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
                 {/* Domain Anchor Labels */}
                 {DOMAIN_GROUPS.map((g) => {
                   const rad = (g.angleDeg * Math.PI) / 180;
-                  const gx = 340 + Math.cos(rad) * 112;
-                  const gy = 250 + Math.sin(rad) * 96;
+                  const gx = 400 + Math.cos(rad) * 108;
+                  const gy = 290 + Math.sin(rad) * 86;
                   const isGroupActive = selectedNode.group === g.id;
                   return (
                     <g key={g.id} transform={`translate(${gx}, ${gy})`}>
@@ -230,9 +232,9 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
                 })}
 
                 {/* Central KRISHNA Hub */}
-                <g transform="translate(340, 250)">
-                  <circle r={42} fill="var(--accent-surface)" stroke="var(--accent)" strokeWidth={1.5} />
-                  <circle r={32} fill="var(--bg-card)" stroke="var(--border-strong)" strokeWidth={1} />
+                <g transform="translate(400, 290)">
+                  <circle r={40} fill="var(--accent-surface)" stroke="var(--accent)" strokeWidth={1.5} />
+                  <circle r={30} fill="var(--bg-card)" stroke="var(--border-strong)" strokeWidth={1} />
                   <text
                     textAnchor="middle"
                     dominantBaseline="central"
@@ -250,7 +252,19 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
                   const pos = nodePositions[node.id];
                   const isSelected = node.id === selectedNode.id;
                   const isConnected = connectedSet.has(node.id);
-                  const w = Math.max(76, node.label.length * 7.2 + 22);
+                  const shortText =
+                    node.id === 'objectbox'
+                      ? 'ObjectBox'
+                      : node.id === 'mysql'
+                      ? 'PostgreSQL'
+                      : node.id === 'llamacpp'
+                      ? 'llama.cpp'
+                      : node.id === 'openai'
+                      ? 'OpenAI / Gemini'
+                      : node.id === 'postman'
+                      ? 'Docker / API'
+                      : node.label;
+                  const w = Math.max(68, shortText.length * 6.5 + 16);
                   return (
                     <g
                       key={node.id}
@@ -258,7 +272,7 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
                       className="cursor-pointer"
                       role="button"
                       tabIndex={0}
-                      aria-label={`Select ${node.label} technology node`}
+                      aria-label={`Select ${shortText} technology node`}
                       aria-pressed={isSelected}
                       onClick={() => setSelectedId(node.id)}
                       onMouseEnter={() => setSelectedId(node.id)}
@@ -271,9 +285,9 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
                     >
                       <rect
                         x={-w / 2}
-                        y={-15}
+                        y={-14}
                         width={w}
-                        height={30}
+                        height={28}
                         rx={10}
                         fill={isSelected ? 'var(--accent)' : isConnected ? 'var(--accent-surface)' : 'var(--bg-card)'}
                         stroke={isSelected || isConnected ? 'var(--accent)' : 'var(--border-subtle)'}
@@ -283,11 +297,11 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
                         textAnchor="middle"
                         dominantBaseline="central"
                         fill={isSelected ? 'var(--accent-contrast)' : isConnected ? 'var(--text-primary)' : 'var(--text-secondary)'}
-                        fontSize="11"
+                        fontSize="10"
                         fontFamily="JetBrains Mono, monospace"
                         fontWeight={isSelected ? '700' : '500'}
                       >
-                        {node.label}
+                        {shortText}
                       </text>
                     </g>
                   );
@@ -295,8 +309,8 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
               </svg>
             </div>
 
-            {/* Category Filter & Accessible Node Chips (Mobile primary + Desktop quick filter) */}
-            <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] space-y-3">
+            {/* Category Filter & Accessible Node Chips (Primary on mobile/tablet, compact switcher below SVG on desktop) */}
+            <div className="lg:hidden p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] space-y-3">
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"

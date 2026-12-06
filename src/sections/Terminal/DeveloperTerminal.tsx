@@ -157,16 +157,29 @@ export const DeveloperTerminal: React.FC<DeveloperTerminalProps> = ({
         return;
 
       case 'neofetch':
-        appendEntry(cmd, [
-          '  _  __ __  __   krishna@krishnamaurya.tech',
-          ' | |/ /|  \\/  |  --------------------------------------',
-          ' | \' / | |\\/| |  Role     : Associate Software Engineer',
-          ' | . \\ | |  | |  Org      : Aeologic Technologies',
-          ' |_|\\_\\|_|  |_|  Prior    : Grazitti Interactive (Intern)',
-          '                 Degree   : B.Tech CSE (8.56 CGPA)',
-          '                 Stack    : Flutter · Dart · React · TS · Python · FastAPI',
-          '                 AI/Edge  : Ollama · llama.cpp · RAG · MediaPipe',
-        ]);
+        if (typeof window !== 'undefined' && window.innerWidth < 640) {
+          appendEntry(cmd, [
+            'krishna@krishnamaurya.tech',
+            '---------------------------',
+            'Role   : Associate Software Engineer',
+            'Org    : Aeologic Technologies',
+            'Prior  : Grazitti Interactive (Intern)',
+            'Degree : B.Tech CSE (8.56 CGPA)',
+            'Stack  : Flutter, Dart, React, TS, FastAPI',
+            'AI/RAG : Ollama, llama.cpp, RAG, MediaPipe',
+          ]);
+        } else {
+          appendEntry(cmd, [
+            '  _  __ __  __   krishna@krishnamaurya.tech',
+            ' | |/ /|  \\/  |  --------------------------------------',
+            ' | \' / | |\\/| |  Role     : Associate Software Engineer',
+            ' | . \\ | |  | |  Org      : Aeologic Technologies',
+            ' |_|\\_\\|_|  |_|  Prior    : Grazitti Interactive (Intern)',
+            '                 Degree   : B.Tech CSE (8.56 CGPA)',
+            '                 Stack    : Flutter · Dart · React · TS · Python · FastAPI',
+            '                 AI/Edge  : Ollama · llama.cpp · RAG · MediaPipe',
+          ]);
+        }
         return;
 
       case 'about':
@@ -297,7 +310,7 @@ export const DeveloperTerminal: React.FC<DeveloperTerminalProps> = ({
   return (
     <section
       id="terminal"
-      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-hidden"
+      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -336,17 +349,17 @@ export const DeveloperTerminal: React.FC<DeveloperTerminalProps> = ({
           className="rounded-2xl bg-[#070B11] border border-[var(--border-strong)] shadow-2xl overflow-hidden text-slate-200 font-mono text-xs sm:text-sm"
         >
           {/* Window Bar */}
-          <div className="flex items-center justify-between px-4 py-3 bg-[#0D131D] border-b border-white/10">
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-red-500/80" />
-              <span className="w-3 h-3 rounded-full bg-amber-400/80" />
-              <span className="w-3 h-3 rounded-full bg-emerald-400/80" />
-              <span className="ml-2 text-xs text-slate-400 flex items-center gap-1.5">
-                <TerminalIcon className="w-3.5 h-3.5 text-[#38BDF8]" />
-                krishna@krishnamaurya.tech: ~
+          <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-3 bg-[#0D131D] border-b border-white/10">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-red-500/80 shrink-0" />
+              <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-400/80 shrink-0" />
+              <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-400/80 shrink-0" />
+              <span className="ml-1.5 sm:ml-2 text-[11px] sm:text-xs text-slate-300 flex items-center gap-1.5 min-w-0 truncate">
+                <TerminalIcon className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
+                <span className="truncate">krishna@krishnamaurya.tech: ~</span>
               </span>
             </div>
-            <span className="text-[10px] text-[#38BDF8] flex items-center gap-1">
+            <span className="hidden sm:inline-flex text-[10px] text-[#38BDF8] items-center gap-1 shrink-0">
               <Sparkles className="w-3 h-3" />
               SAFE SIMULATED SHELL
             </span>

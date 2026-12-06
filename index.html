@@ -3,7 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/km-icon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="canonical" href="https://krishnamaurya.tech/" />
+    <link
+      rel="preload"
+      as="image"
+      href="/krishna_portrait.jpg"
+      imagesrcset="/krishna_portrait_sm.jpg 400w, /krishna_portrait.jpg 640w"
+      imagesizes="(max-width: 640px) 280px, 340px"
+      fetchpriority="high"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#05070B" />
 
@@ -57,10 +66,21 @@
     <meta name="twitter:description" content="Building Intelligent Products. Engineering Real-World Solutions." />
     <meta name="twitter:image" content="https://krishnamaurya.tech/og-image.png" />
 
-    <!-- Fonts -->
+    <!-- Fonts (async non-render-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      />
+    </noscript>
 
     <!-- Schema.org JSON-LD -->
     <script type="application/ld+json">
@@ -71,7 +91,7 @@
           "@type": "Person",
           "@id": "https://krishnamaurya.tech/#person",
           "name": "Krishna Maurya",
-          "image": "https://krishnamaurya.tech/krishna_linkedin.jpg",
+          "image": "https://krishnamaurya.tech/krishna_portrait.jpg",
           "jobTitle": "Software Engineer | AI, Flutter & Full-Stack Developer",
           "description": "Software Engineer passionate about building intelligent, scalable and user-focused digital products across mobile, AI, and backend systems.",
           "email": "mailto:krishnamaurya2204@gmail.com",

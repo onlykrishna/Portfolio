@@ -77,7 +77,7 @@ export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject
   return (
     <section
       id="projects"
-      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-hidden"
+      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
       <div
         className="absolute top-1/3 left-1/4 w-[500px] h-[300px] rounded-full blur-[140px] pointer-events-none opacity-20"

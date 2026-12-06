@@ -23,7 +23,7 @@ export const Reveal: React.FC<RevealProps> = ({
     return <div className={className}>{children}</div>;
   }
 
-  const offset = motionLevel === 'reduced' ? 8 : 24;
+  const offset = motionLevel === 'reduced' ? 6 : 14;
   const initialOffset =
     direction === 'up'
       ? { y: offset }
@@ -39,10 +39,10 @@ export const Reveal: React.FC<RevealProps> = ({
     <motion.div
       initial={{ opacity: 0, ...initialOffset }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: 0.02, margin: '120px 0px' }}
       transition={{
-        duration: motionLevel === 'reduced' ? 0.25 : 0.6,
-        delay: motionLevel === 'reduced' ? 0 : delay,
+        duration: motionLevel === 'reduced' ? 0.2 : 0.38,
+        delay: motionLevel === 'reduced' ? 0 : Math.min(delay, 0.12),
         ease: SPRING_EASE,
       }}
       className={className}
@@ -73,12 +73,12 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: 0.02, margin: '120px 0px' }}
       variants={{
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: motionLevel === 'reduced' ? 0.03 : staggerDelay,
+            staggerChildren: motionLevel === 'reduced' ? 0.02 : Math.min(staggerDelay, 0.05),
           },
         },
       }}
@@ -95,11 +95,11 @@ export const StaggerItem: React.FC<{ children: React.ReactNode; className?: stri
 }) => (
   <motion.div
     variants={{
-      hidden: { opacity: 0, y: 18 },
+      hidden: { opacity: 0, y: 12 },
       visible: {
         opacity: 1,
         y: 0,
-        transition: { duration: 0.55, ease: SPRING_EASE },
+        transition: { duration: 0.35, ease: SPRING_EASE },
       },
     }}
     className={className}
@@ -127,10 +127,10 @@ export const ClipReveal: React.FC<ClipRevealProps> = ({
 
   return (
     <motion.div
-      initial={{ clipPath: 'inset(10% 0% 10% 0% round 16px)' }}
+      initial={{ clipPath: 'inset(8% 0% 8% 0% round 16px)' }}
       whileInView={{ clipPath: 'inset(0% 0% 0% 0% round 16px)' }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.72, delay, ease: SPRING_EASE }}
+      viewport={{ once: true, amount: 0.04, margin: '120px 0px' }}
+      transition={{ duration: 0.45, delay: Math.min(delay, 0.1), ease: SPRING_EASE }}
       className={className}
     >
       {children}
@@ -252,7 +252,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   motionLevel = 'full',
 }) => {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.4 });
+  const isInView = useInView(ref, { once: true, amount: 0.05, margin: '160px 0px' });
   const [value, setValue] = useState(motionLevel === 'minimal' ? target : 0);
 
   useEffect(() => {
@@ -262,7 +262,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
       return;
     }
 
-    const duration = motionLevel === 'reduced' ? 400 : 1050;
+    const duration = motionLevel === 'reduced' ? 300 : 650;
     const start = performance.now();
     let rafId = 0;
 

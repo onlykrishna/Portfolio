@@ -18,6 +18,13 @@
   --crowd-watermark: rgba(15, 23, 42, 0.055);
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
 
+  /* Unified Layout & Spacing Tokens */
+  --container-max: 80rem;
+  --section-py: clamp(4rem, 7vw, 6.25rem);
+  --grid-gap: 1.5rem;
+  --card-radius: 1rem;
+  --panel-radius: 1.5rem;
+
   /* Default Accent: Electric Cyan + Blue (Light mode readable tokens) */
   --accent: #0E7490;
   --accent-2: #2563EB;

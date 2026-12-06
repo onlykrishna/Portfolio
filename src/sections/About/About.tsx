@@ -21,7 +21,7 @@ export const About: React.FC<AboutProps> = ({ motionLevel }) => {
   return (
     <section
       id="about"
-      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-hidden"
+      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -48,11 +48,14 @@ export const About: React.FC<AboutProps> = ({ motionLevel }) => {
               <div className="relative group rounded-3xl glass-surface border border-[var(--border-subtle)] p-4 sm:p-5 glow-card overflow-hidden hover:border-[var(--border-accent)] transition-all duration-300">
                 <div className="relative w-full aspect-square rounded-2xl overflow-hidden bg-[var(--bg-secondary)] border border-[var(--border-subtle)]">
                   <img
-                    src="/krishna_profile.jpg"
+                    src="/krishna_portrait.jpg"
+                    srcSet="/krishna_portrait_sm.jpg 400w, /krishna_portrait.jpg 640w"
+                    sizes="(max-width: 1024px) 90vw, 380px"
                     alt="Krishna Maurya - Software Engineer"
                     width={400}
                     height={400}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
@@ -181,23 +184,25 @@ export const About: React.FC<AboutProps> = ({ motionLevel }) => {
                 <span className="text-[11px] font-mono text-[var(--accent-ink)]">2021 → Present</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {CAREER_MILESTONES.map((m, idx) => (
                   <div
                     key={m.title + m.year}
-                    className={`p-3 rounded-xl border transition-colors ${
+                    className={`h-full flex flex-col justify-between p-3.5 rounded-xl border transition-colors ${
                       idx === CAREER_MILESTONES.length - 1
                         ? 'bg-[var(--accent-surface)] border-[var(--border-accent)]'
                         : 'bg-[var(--bg-secondary)] border-[var(--border-subtle)]'
                     }`}
                   >
-                    <span className="text-[10px] font-mono text-[var(--accent-ink)] block font-semibold">
-                      {m.year}
-                    </span>
-                    <span className="text-xs font-bold text-[var(--text-primary)] block mt-1 leading-snug">
-                      {m.title}
-                    </span>
-                    <span className="text-[10px] text-[var(--text-secondary)] block mt-0.5">
+                    <div>
+                      <span className="text-[10px] font-mono text-[var(--accent-ink)] block font-semibold">
+                        {m.year}
+                      </span>
+                      <span className="text-xs font-bold text-[var(--text-primary)] block mt-1 leading-snug">
+                        {m.title}
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-[var(--text-secondary)] block mt-1.5">
                       {m.org}
                     </span>
                   </div>
@@ -207,32 +212,32 @@ export const About: React.FC<AboutProps> = ({ motionLevel }) => {
 
             {/* Verified Animated Counters */}
             <StaggerContainer motionLevel={motionLevel} className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <StaggerItem>
-                <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center hover:border-[var(--border-accent)] transition-colors">
+              <StaggerItem className="h-full">
+                <div className="h-full min-h-[104px] flex flex-col items-center justify-center p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center hover:border-[var(--border-accent)] transition-colors">
                   <span className="block font-display text-2xl sm:text-3xl font-bold text-[var(--accent-ink)]">
                     <AnimatedCounter target={1.5} decimals={1} suffix="+" motionLevel={motionLevel} />
                   </span>
                   <span className="text-[11px] font-mono text-[var(--text-secondary)] mt-1 block">Years Industry Exp</span>
                 </div>
               </StaggerItem>
-              <StaggerItem>
-                <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center hover:border-[var(--border-accent)] transition-colors">
+              <StaggerItem className="h-full">
+                <div className="h-full min-h-[104px] flex flex-col items-center justify-center p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center hover:border-[var(--border-accent)] transition-colors">
                   <span className="block font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
                     <AnimatedCounter target={2} motionLevel={motionLevel} />
                   </span>
                   <span className="text-[11px] font-mono text-[var(--text-secondary)] mt-1 block">Play Store Releases</span>
                 </div>
               </StaggerItem>
-              <StaggerItem>
-                <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center hover:border-[var(--border-accent)] transition-colors">
+              <StaggerItem className="h-full">
+                <div className="h-full min-h-[104px] flex flex-col items-center justify-center p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center hover:border-[var(--border-accent)] transition-colors">
                   <span className="block font-display text-2xl sm:text-3xl font-bold text-[var(--accent-ink)]">
                     <AnimatedCounter target={8} suffix="+" motionLevel={motionLevel} />
                   </span>
                   <span className="text-[11px] font-mono text-[var(--text-secondary)] mt-1 block">Featured Systems</span>
                 </div>
               </StaggerItem>
-              <StaggerItem>
-                <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center hover:border-[var(--border-accent)] transition-colors">
+              <StaggerItem className="h-full">
+                <div className="h-full min-h-[104px] flex flex-col items-center justify-center p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center hover:border-[var(--border-accent)] transition-colors">
                   <span className="block font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
                     <AnimatedCounter target={8.56} decimals={2} motionLevel={motionLevel} />
                   </span>

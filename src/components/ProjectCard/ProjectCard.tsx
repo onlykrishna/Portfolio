@@ -20,7 +20,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   featuredWide = false,
 }) => {
   return (
-    <TiltCard motionLevel={motionLevel} className={`h-full ${featuredWide ? 'lg:col-span-2' : ''}`}>
+    <TiltCard motionLevel={motionLevel} className="h-full">
       <article
         data-cursor-label="CASE STUDY"
         className={`group relative h-full bg-[var(--bg-card)] rounded-2xl border overflow-hidden flex flex-col justify-between glow-card transition-all duration-300 ${
@@ -39,18 +39,10 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           aria-hidden="true"
         />
 
-        {/* Flagship indicator */}
-        {project.flagship && (
-          <div className="absolute top-4 right-4 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 border border-[var(--border-accent)] text-[#38BDF8] text-[11px] font-medium backdrop-blur-md">
-            <Sparkles className="w-3 h-3 text-[var(--accent)]" />
-            <span className="text-white">Flagship System</span>
-          </div>
-        )}
-
         {/* Visual Schematic with Clip Reveal */}
         <div className="relative overflow-hidden bg-[#070B11] p-2 pb-0">
           <ClipReveal motionLevel={motionLevel}>
-            <div className="transition-transform duration-500 group-hover:scale-[1.02]">
+            <div className="transition-transform duration-500 group-hover:scale-[1.01]">
               <ProjectVisual project={project} />
             </div>
           </ClipReveal>
@@ -58,12 +50,20 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
         {/* Card Content */}
         <div className="relative z-10 p-5 sm:p-6 space-y-4 flex-1 flex flex-col">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-xs text-[var(--accent-ink)] font-semibold tracking-wider flex items-center gap-1.5 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] inline-block" />
-              PROJECT {project.number}
-            </span>
-            <span className="text-[11px] text-[var(--text-secondary)] uppercase tracking-wider font-medium font-mono text-right truncate">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs text-[var(--accent-ink)] font-semibold tracking-wider flex items-center gap-1.5 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] inline-block" />
+                PROJECT {project.number}
+              </span>
+              {project.flagship && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--accent-surface)] border border-[var(--border-accent)] text-[var(--accent-ink)] text-[10px] font-mono font-semibold">
+                  <Sparkles className="w-2.5 h-2.5" />
+                  Flagship
+                </span>
+              )}
+            </div>
+            <span className="text-[11px] text-[var(--text-secondary)] uppercase tracking-wider font-medium font-mono truncate max-w-full">
               {project.category}
             </span>
           </div>

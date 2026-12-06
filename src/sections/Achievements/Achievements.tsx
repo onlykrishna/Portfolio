@@ -27,7 +27,7 @@ export const Achievements: React.FC<AchievementsProps> = ({ motionLevel }) => {
   return (
     <section
       id="achievements"
-      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-hidden"
+      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -47,29 +47,29 @@ export const Achievements: React.FC<AchievementsProps> = ({ motionLevel }) => {
 
         {/* Verified Achievement Counters */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-10">
-          <div className="p-4 rounded-2xl glass-surface border border-[var(--border-subtle)]">
+          <div className="h-full flex flex-col justify-between p-4 rounded-2xl glass-surface border border-[var(--border-subtle)]">
             <span className="font-display text-2xl font-bold text-[var(--accent-ink)] block">
               <AnimatedCounter target={8.56} decimals={2} motionLevel={motionLevel} />
             </span>
-            <span className="text-[11px] font-mono text-[var(--text-secondary)]">B.Tech CSE CGPA</span>
+            <span className="text-[11px] font-mono text-[var(--text-secondary)] mt-1">B.Tech CSE CGPA</span>
           </div>
-          <div className="p-4 rounded-2xl glass-surface border border-[var(--border-subtle)]">
+          <div className="h-full flex flex-col justify-between p-4 rounded-2xl glass-surface border border-[var(--border-subtle)]">
             <span className="font-display text-2xl font-bold text-[var(--text-primary)] block">
               <AnimatedCounter target={5} suffix="★" motionLevel={motionLevel} />
             </span>
-            <span className="text-[11px] font-mono text-[var(--text-secondary)]">HackerRank C++ Gold</span>
+            <span className="text-[11px] font-mono text-[var(--text-secondary)] mt-1">HackerRank C++ Gold</span>
           </div>
-          <div className="p-4 rounded-2xl glass-surface border border-[var(--border-subtle)]">
+          <div className="h-full flex flex-col justify-between p-4 rounded-2xl glass-surface border border-[var(--border-subtle)]">
             <span className="font-display text-2xl font-bold text-[var(--accent-ink)] block">
               #<AnimatedCounter target={1} motionLevel={motionLevel} />
             </span>
-            <span className="text-[11px] font-mono text-[var(--text-secondary)]">College Coding Prize</span>
+            <span className="text-[11px] font-mono text-[var(--text-secondary)] mt-1">College Coding Prize</span>
           </div>
-          <div className="p-4 rounded-2xl glass-surface border border-[var(--border-subtle)]">
+          <div className="h-full flex flex-col justify-between p-4 rounded-2xl glass-surface border border-[var(--border-subtle)]">
             <span className="font-display text-2xl font-bold text-[var(--text-primary)] block">
               <AnimatedCounter target={6} motionLevel={motionLevel} />
             </span>
-            <span className="text-[11px] font-mono text-[var(--text-secondary)]">Verified Milestones</span>
+            <span className="text-[11px] font-mono text-[var(--text-secondary)] mt-1">Verified Milestones</span>
           </div>
         </div>
 

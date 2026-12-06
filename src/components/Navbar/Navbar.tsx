@@ -128,9 +128,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           isScrolled ? 'py-2.5 sm:py-3' : 'py-4 sm:py-5'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
           <div
-            className={`flex items-center justify-between gap-2 px-3 sm:px-4 py-2 rounded-2xl transition-all duration-300 ${
+            className={`flex items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-2xl transition-all duration-300 ${
               isScrolled
                 ? 'glass-surface border border-[var(--border-subtle)] shadow-xl'
                 : 'bg-transparent border border-transparent'
@@ -143,17 +143,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 e.preventDefault();
                 scrollTo('home');
               }}
-              className="group flex items-center gap-2.5 cursor-pointer select-none shrink-0 whitespace-nowrap"
+              className="group flex items-center gap-2 sm:gap-2.5 cursor-pointer select-none min-w-0 shrink"
             >
-              <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] group-hover:border-[var(--border-accent)] transition-all shadow-sm">
-                <span className="font-mono text-xs font-bold text-[var(--accent-ink)]">KM</span>
+              <div className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] group-hover:border-[var(--border-accent)] transition-all shadow-sm shrink-0">
+                <span className="font-mono text-[11px] sm:text-xs font-bold text-[var(--accent-ink)]">KM</span>
                 <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[var(--accent)] ring-2 ring-[var(--bg-primary)]" />
               </div>
-              <div className="flex flex-col">
-                <span className="font-display font-semibold text-sm tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-ink)] transition-colors">
-                  Krishna Maurya
+              <div className="flex flex-col min-w-0">
+                <span className="font-display font-semibold text-xs sm:text-sm tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-ink)] transition-colors truncate">
+                  <span className="hidden min-[360px]:inline">Krishna Maurya</span>
+                  <span className="min-[360px]:hidden">Krishna</span>
                 </span>
-                <span className="text-[10px] font-mono text-[var(--text-secondary)]">
+                <span className="hidden sm:block text-[10px] font-mono text-[var(--text-secondary)] truncate">
                   krishnamaurya.tech
                 </span>
               </div>
@@ -191,13 +192,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             </nav>
 
             {/* Right Controls */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               {/* Command Palette Button */}
               <button
                 type="button"
                 onClick={onOpenCommandPalette}
                 data-cursor-label="CMD+K"
-                className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent-ink)] bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors"
+                className="inline-flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-2 rounded-xl text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent-ink)] bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors"
                 aria-label="Open command palette"
                 title="Command Palette (Ctrl/Cmd + K)"
               >
@@ -225,7 +226,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 6, scale: 0.96 }}
                       transition={{ duration: 0.2, ease: SPRING_EASE }}
-                      className="absolute right-0 mt-2 w-72 p-4 rounded-2xl glass-surface border border-[var(--border-strong)] shadow-2xl space-y-4 z-50"
+                      className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-1.5rem))] p-4 rounded-2xl glass-surface border border-[var(--border-strong)] shadow-2xl space-y-4 z-50"
                     >
                       <div className="space-y-2">
                         <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold block">

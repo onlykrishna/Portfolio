@@ -85,7 +85,7 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
   return (
     <section
       id="contact"
-      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-hidden"
+      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
       <div
         className="absolute bottom-0 right-1/4 w-[500px] h-[300px] rounded-full blur-[140px] pointer-events-none opacity-20"
@@ -143,7 +143,7 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
                 <span className="text-xs font-mono text-[var(--text-secondary)] block">Direct Electronic Mail</span>
                 <a
                   href={`mailto:${emailAddress}`}
-                  className="text-base sm:text-lg font-bold text-[var(--text-primary)] hover:text-[var(--accent-ink)] transition-colors break-all"
+                  className="text-sm sm:text-base font-bold text-[var(--text-primary)] hover:text-[var(--accent-ink)] transition-colors break-words inline-block max-w-full"
                 >
                   {emailAddress}
                 </a>
