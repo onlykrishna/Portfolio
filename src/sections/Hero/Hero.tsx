@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDown,
   Download,
@@ -7,212 +8,374 @@ import {
   Mail,
   Smartphone,
   Cpu,
-  Layers
+  Layers,
+  Terminal as TerminalIcon,
+  Sparkles,
 } from 'lucide-react';
 import { WaveText } from '../../components/WaveText/WaveText';
-import { HeroCodeBackground } from '../../components/HeroCodeBackground/HeroCodeBackground';
-import { Theme } from '../../hooks/useTheme';
+import { HeroCanvas } from '../../components/HeroCanvas/HeroCanvas';
+import { Magnetic, SPRING_EASE } from '../../components/Motion/MotionPrimitives';
+import { AccentColor, MotionLevel, ResolvedTheme } from '../../hooks/useTheme';
+
+const NeuralGlobe = lazy(() => import('../../components/ThreeGlobe/NeuralGlobe'));
 
 interface HeroProps {
-  theme: Theme;
+  theme: ResolvedTheme;
+  accent: AccentColor;
+  motionLevel: MotionLevel;
 }
 
-export const Hero: React.FC<HeroProps> = ({ theme }) => {
+const ROTATING_TITLES = [
+  'Software Engineer',
+  'Flutter & Mobile Architect',
+  'Full-Stack TypeScript Developer',
+  'On-Device AI & RAG Engineer',
+];
+
+const FLOATING_STACK = [
+  { label: 'Flutter', pos: '-top-3 -left-6 sm:-left-10', delay: 0 },
+  { label: 'React / TS', pos: 'top-8 -right-6 sm:-right-12', delay: 0.4 },
+  { label: 'FastAPI', pos: 'bottom-10 -left-7 sm:-left-12', delay: 0.8 },
+  { label: 'LLMs & RAG', pos: '-bottom-3 -right-5 sm:-right-10', delay: 1.2 },
+];
+
+export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
+  const [roleIndex, setRoleIndex] = useState(0);
+  const [enable3D, setEnable3D] = useState(false);
+
+  useEffect(() => {
+    if (motionLevel === 'minimal') return;
+    const id = window.setInterval(() => {
+      setRoleIndex((prev) => (prev + 1) % ROTATING_TITLES.length);
+    }, 3200);
+    return () => window.clearInterval(id);
+  }, [motionLevel]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const check = () => {
+      setEnable3D(window.innerWidth >= 768 && motionLevel === 'full');
+    };
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [motionLevel]);
+
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      const offset = 80;
+      const offset = 88;
       const bodyRect = document.body.getBoundingClientRect().top;
       const elementRect = el.getBoundingClientRect().top;
-      const offsetPosition = elementRect - bodyRect - offset;
-      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+      window.scrollTo({ top: elementRect - bodyRect - offset, behavior: 'smooth' });
     }
   };
+
+  const nameChars = 'Krishna Maurya'.split('');
 
   return (
     <section
       id="home"
-      className="relative min-h-screen flex flex-col justify-between pt-24 sm:pt-28 pb-16 overflow-hidden bg-[var(--bg-primary)] transition-colors duration-200"
+      className="relative min-h-screen flex flex-col justify-between pt-24 sm:pt-28 pb-12 overflow-hidden bg-[var(--bg-primary)] transition-colors duration-300"
     >
-      {/* Animated Syntax-Highlighted Background Code Stream */}
-      <HeroCodeBackground theme={theme} />
+      {/* Animated Grid + Particle Network */}
+      <div className="absolute inset-0 bg-grid-pattern opacity-70 pointer-events-none" aria-hidden="true" />
+      <HeroCanvas theme={theme} accent={accent} motionLevel={motionLevel} />
 
-      {/* Subtle ambient lighting glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-[#B7F34A]/[0.06] dark:bg-[#B7F34A]/[0.04] rounded-full blur-[140px] pointer-events-none z-0" aria-hidden="true" />
-      <div className="absolute top-20 right-10 w-96 h-96 bg-emerald-500/[0.04] rounded-full blur-[100px] pointer-events-none z-0" aria-hidden="true" />
+      {/* Subtle Ambient Auras */}
+      <div
+        className="absolute -top-24 left-1/4 w-[620px] h-[380px] rounded-full blur-[140px] pointer-events-none opacity-25"
+        style={{ background: 'radial-gradient(circle, var(--accent), transparent 70%)' }}
+        aria-hidden="true"
+      />
+      <div
+        className="absolute bottom-10 right-1/4 w-[480px] h-[320px] rounded-full blur-[140px] pointer-events-none opacity-20"
+        style={{ background: 'radial-gradient(circle, var(--accent-2), transparent 70%)' }}
+        aria-hidden="true"
+      />
 
-      {/* Top Bar: Availability Pill */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full flex justify-center mb-6">
-        <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-subtle)] shadow-md">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#B7F34A] opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#65a30d] dark:bg-[#B7F34A]" />
-          </span>
-          <span className="text-xs font-mono text-[var(--text-primary)] tracking-wide font-medium">
-            Available for Engineering Opportunities
-          </span>
+      {/* Lazy-loaded Interactive 3D Neural Globe (Desktop + Full Motion) */}
+      {enable3D && (
+        <div
+          className="hidden lg:block absolute right-[-60px] xl:right-6 top-20 w-[440px] h-[440px] opacity-65 pointer-events-none z-0"
+          aria-hidden="true"
+        >
+          <Suspense fallback={null}>
+            <NeuralGlobe theme={theme} accent={accent} />
+          </Suspense>
         </div>
-      </div>
+      )}
 
-      {/* Centerpiece Display: Single semantic <h1> split around Portrait Photo */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full flex flex-col items-center justify-center my-auto">
-        <div className="relative w-full flex flex-col items-center text-center">
-          <h1 className="contents">
-            <span className="order-1 text-4xl sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-tight text-[var(--text-primary)] uppercase select-none leading-[0.9] flex items-center justify-center gap-2 sm:gap-4">
-              <span className="text-[var(--accent-ink)] font-mono text-3xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold transition-transform duration-300 hover:-translate-x-1 inline-block">
-                &lt;
-              </span>
-              <span className="text-[var(--text-primary)]">
-                SOFTWARE
-              </span>
-            </span>
+      {/* Main Content Container */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full my-auto py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
-            <span className="order-3 text-4xl sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-tight text-[var(--text-primary)] uppercase select-none leading-[0.9] flex items-center justify-center gap-2 sm:gap-4">
-              <span className="text-[var(--text-primary)]">
-                ENGINEER
+          {/* Left Column: Cinematic Identity & CTAs (7 cols) */}
+          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+            {/* Live Status Pill */}
+            <motion.div
+              initial={motionLevel === 'minimal' ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: SPRING_EASE }}
+              className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-surface border border-[var(--border-subtle)] shadow-sm"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent)]" />
               </span>
-              <span className="text-[var(--accent-ink)] font-mono text-3xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold transition-transform duration-300 hover:translate-x-1 inline-block">
-                /&gt;
+              <span className="text-xs font-mono text-[var(--text-primary)] tracking-wide font-medium">
+                Associate Software Engineer · Aeologic Technologies
               </span>
-            </span>
-          </h1>
+            </motion.div>
 
-          {/* Overlapping Center Portrait Photo */}
-          <div className="order-2 relative my-3 sm:my-4 z-20 group/portrait">
-            <div className="relative w-44 sm:w-56 md:w-64 h-52 sm:h-64 md:h-72 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border-2 border-[var(--border-strong)] bg-[var(--bg-secondary)] transition-all duration-500 group-hover/portrait:border-[var(--accent-ink)] group-hover/portrait:scale-[1.02]">
-              <img
-                src="/krishna_linkedin.jpg"
-                alt="Krishna Maurya — Software Engineer"
-                width={256}
-                height={288}
-                className="w-full h-full object-cover object-center filter grayscale contrast-110 brightness-95 group-hover/portrait:filter-none transition-all duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent pointer-events-none" />
-              <div className="absolute bottom-3 left-0 right-0 text-center">
-                <span className="text-[11px] font-mono tracking-widest text-white bg-black/70 backdrop-blur-sm px-3 py-1 rounded-full uppercase">
-                  Krishna Maurya
+            {/* Single Semantic H1 with Character Reveal + Animated Gradient */}
+            <div className="space-y-3">
+              <p className="text-xs sm:text-sm font-mono uppercase tracking-[0.22em] text-[var(--accent-ink)] font-semibold">
+                // Building Intelligent Digital Products
+              </p>
+
+              <h1 className="font-display text-4xl sm:text-6xl xl:text-7xl font-bold tracking-tight leading-[1.03]">
+                <span className="sr-only">Krishna Maurya</span>
+                <span aria-hidden="true" className="inline-flex flex-wrap justify-center lg:justify-start">
+                  {nameChars.map((ch, idx) => (
+                    <motion.span
+                      key={idx}
+                      initial={motionLevel === 'full' ? { opacity: 0, y: 20 } : false}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: 0.45,
+                        delay: motionLevel === 'full' ? idx * 0.028 : 0,
+                        ease: SPRING_EASE,
+                      }}
+                      className="animate-gradient-text inline-block"
+                    >
+                      {ch === ' ' ? '\u00A0' : ch}
+                    </motion.span>
+                  ))}
                 </span>
+              </h1>
+
+              {/* Dynamic Rotating Role Subtitle */}
+              <div className="h-9 sm:h-10 flex items-center justify-center lg:justify-start overflow-hidden">
+                <span className="font-mono text-sm sm:text-lg text-[var(--accent-ink)] mr-2 font-bold">&gt;</span>
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={ROTATING_TITLES[roleIndex]}
+                    initial={motionLevel === 'minimal' ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: 0.35, ease: SPRING_EASE }}
+                    className="font-mono text-base sm:text-xl font-semibold text-[var(--text-primary)]"
+                  >
+                    {ROTATING_TITLES[roleIndex]}
+                  </motion.span>
+                </AnimatePresence>
+                <span className="inline-block w-2 h-5 bg-[var(--accent)] animate-pulse ml-1.5" aria-hidden="true" />
               </div>
             </div>
+
+            {/* Concise Immediate Identity Summary */}
+            <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              Engineering production cross-platform <strong className="text-[var(--text-primary)]">Flutter</strong> apps,{' '}
+              <strong className="text-[var(--text-primary)]">on-device AI &amp; RAG</strong> pipelines, and scalable{' '}
+              <strong className="text-[var(--text-primary)]">FastAPI / React / Node.js</strong> architectures.
+            </p>
+
+            {/* Primary Magnetic CTAs */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+              <Magnetic motionLevel={motionLevel}>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('projects')}
+                  data-cursor-label="EXPLORE"
+                  className="wave-target wave-accent-btn group inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-bold transition-all shadow-glow hover:shadow-glow-lg"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <WaveText text="Explore My Work" />
+                  <ArrowDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
+                </button>
+              </Magnetic>
+
+              <Magnetic motionLevel={motionLevel}>
+                <a
+                  href="/Krishna_Maurya_Resume.pdf"
+                  download="Krishna_Maurya_Resume.pdf"
+                  data-cursor-label="PDF"
+                  className="wave-target inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl glass-surface text-[var(--text-primary)] text-sm font-semibold border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-all shadow-sm"
+                >
+                  <Download className="w-4 h-4 text-[var(--accent-ink)]" />
+                  <WaveText text="Download Resume" />
+                </a>
+              </Magnetic>
+
+              <Magnetic motionLevel={motionLevel}>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('contact')}
+                  data-cursor-label="CONNECT"
+                  className="wave-target inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm font-medium border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors"
+                >
+                  <WaveText text="Contact Me" />
+                </button>
+              </Magnetic>
+            </div>
+
+            {/* Quick Links & Keyboard Hint */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2 text-xs font-mono text-[var(--text-secondary)]">
+              <a
+                href="https://github.com/onlykrishna"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
+              >
+                <Github className="w-4 h-4" />
+                <span>GitHub</span>
+              </a>
+              <span className="text-[var(--border-strong)]">•</span>
+              <a
+                href="https://www.linkedin.com/in/krishna-maurya-77650a22b/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
+              >
+                <Linkedin className="w-4 h-4" />
+                <span>LinkedIn</span>
+              </a>
+              <span className="text-[var(--border-strong)]">•</span>
+              <a
+                href="mailto:krishnamaurya2204@gmail.com"
+                className="flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
+              >
+                <Mail className="w-4 h-4" />
+                <span>Email</span>
+              </a>
+              <span className="hidden sm:inline text-[var(--border-strong)]">•</span>
+              <button
+                type="button"
+                onClick={() => scrollTo('terminal')}
+                className="hidden sm:inline-flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
+              >
+                <TerminalIcon className="w-3.5 h-3.5" />
+                <span>Interactive CLI</span>
+              </button>
+            </div>
           </div>
+
+          {/* Right Column: Layered Glass Portrait & Floating Stack Card (5 cols) */}
+          <div className="lg:col-span-5 flex flex-col items-center">
+            <motion.div
+              initial={motionLevel === 'minimal' ? false : { opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.65, delay: 0.15, ease: SPRING_EASE }}
+              className="relative w-64 sm:w-72 md:w-80"
+            >
+              {/* Subtle Glowing Ring */}
+              <div
+                className="absolute -inset-3 rounded-[2rem] opacity-35 blur-2xl pointer-events-none"
+                style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }}
+                aria-hidden="true"
+              />
+
+              {/* Glass Portrait Card */}
+              <div className="relative rounded-3xl p-3 glass-surface border border-[var(--border-accent)] shadow-2xl">
+                <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[var(--bg-secondary)]">
+                  <img
+                    src="/krishna_linkedin.jpg"
+                    alt="Krishna Maurya — Software Engineer"
+                    width={320}
+                    height={400}
+                    className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-black/70 backdrop-blur-md border border-white/15 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-bold text-white">Krishna Maurya</p>
+                      <p className="text-[10px] font-mono text-[#38BDF8]">B.Tech CSE · 8.56 CGPA</p>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-md bg-white/10 text-white text-[10px] font-mono">
+                      krishnamaurya.tech
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Floating Tech Badges */}
+              {FLOATING_STACK.map((badge) => (
+                <motion.div
+                  key={badge.label}
+                  animate={
+                    motionLevel === 'full'
+                      ? { y: [0, -6, 0] }
+                      : undefined
+                  }
+                  transition={{
+                    duration: 4.5,
+                    delay: badge.delay,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                  className={`hidden sm:flex absolute ${badge.pos} items-center gap-1.5 px-3 py-1.5 rounded-xl glass-surface border border-[var(--border-accent)] shadow-lg text-[11px] font-mono font-semibold text-[var(--text-primary)] z-20`}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+                  {badge.label}
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+
         </div>
-      </div>
 
-      {/* Bottom Hero Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full mt-6 mb-8">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-b border-[var(--border-subtle)] py-3.5 text-xs sm:text-sm font-mono">
-          <span className="text-[var(--text-secondary)] tracking-wider">
-            &copy;2026
-          </span>
-          <span className="text-[var(--text-secondary)] flex items-center gap-1.5 tracking-wider">
-            <span className="text-[var(--accent-ink)] font-bold">&#123;&#123;</span>
-            <span className="text-[var(--text-primary)]">/AI &amp; FULL-STACK DEVELOPMENT</span>
-            <span className="inline-block w-2 h-3.5 bg-[#65a30d] dark:bg-[#B7F34A] animate-pulse ml-0.5" />
-            <span className="text-[var(--accent-ink)] font-bold">&#125;&#125;</span>
-          </span>
-        </div>
-      </div>
-
-      {/* Introduction & Action Controls */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full text-center space-y-6">
-        <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed">
-          Passionate about building intelligent, scalable and user-focused digital products.
-          Specialized in on-device AI assistants, cross-platform Flutter development, and full-stack API architectures.
-        </p>
-
-        {/* 3 Core Highlights */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto pt-1">
-          <div className="p-3.5 rounded-xl bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors text-left shadow-sm">
+        {/* 3 Core Engineering Pillars */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-10">
+          <div className="p-4 rounded-2xl glass-surface border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors">
             <div className="flex items-center gap-2 text-[var(--accent-ink)] font-semibold text-xs font-mono">
               <Cpu className="w-4 h-4" />
               <span>AI Engineering</span>
             </div>
-            <p className="text-[11px] text-[var(--text-secondary)] mt-1 leading-normal">
-              On-device LLMs, RAG pipelines, voice agents &amp; vision
+            <p className="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+              On-device GGUF LLMs, RAG pipelines, voice agents &amp; computer vision
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors text-left shadow-sm">
+          <div className="p-4 rounded-2xl glass-surface border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors">
             <div className="flex items-center gap-2 text-[var(--accent-ink)] font-semibold text-xs font-mono">
               <Smartphone className="w-4 h-4" />
-              <span>Mobile Dev</span>
+              <span>Mobile Engineering</span>
             </div>
-            <p className="text-[11px] text-[var(--text-secondary)] mt-1 leading-normal">
-              Flutter, Clean Architecture, BLoC, Dart FFI &amp; BLE
+            <p className="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+              Production Flutter apps, Clean Architecture, BLoC, Dart FFI &amp; BLE
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors text-left shadow-sm">
+          <div className="p-4 rounded-2xl glass-surface border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors">
             <div className="flex items-center gap-2 text-[var(--accent-ink)] font-semibold text-xs font-mono">
               <Layers className="w-4 h-4" />
               <span>Full-Stack &amp; APIs</span>
             </div>
-            <p className="text-[11px] text-[var(--text-secondary)] mt-1 leading-normal">
-              FastAPI, React.js, WebSockets, Celery &amp; Postgres
+            <p className="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+              FastAPI, React, TypeScript, WebSockets, Celery &amp; PostgreSQL
             </p>
           </div>
         </div>
+      </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <button
-            type="button"
-            onClick={() => scrollTo('projects')}
-            className="wave-target wave-accent-btn group inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#B7F34A] text-[#080B0A] text-sm font-bold hover:bg-[#c4fa5f] transition-all shadow-glow hover:shadow-glow-lg cursor-pointer"
+      {/* Animated Scroll Indicator */}
+      <div className="relative z-10 flex justify-center pt-4">
+        <button
+          type="button"
+          onClick={() => scrollTo('about')}
+          aria-label="Scroll to explore About section"
+          className="inline-flex flex-col items-center gap-1.5 text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--accent-ink)] transition-colors"
+        >
+          <span>SCROLL TO EXPLORE</span>
+          <motion.span
+            animate={motionLevel === 'full' ? { y: [0, 5, 0] } : undefined}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="w-5 h-8 rounded-full border border-[var(--border-strong)] flex items-start justify-center p-1"
           >
-            <WaveText text="Explore My Work" />
-            <ArrowDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
-          </button>
-
-          <a
-            href="/Krishna_Maurya_Resume.pdf"
-            download="Krishna_Maurya_Resume.pdf"
-            className="wave-target inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[var(--bg-card)] text-[var(--text-primary)] text-sm font-semibold border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-all shadow-sm"
-          >
-            <Download className="w-4 h-4 text-[var(--accent-ink)]" />
-            <WaveText text="Download Resume" />
-          </a>
-
-          <button
-            type="button"
-            onClick={() => scrollTo('contact')}
-            className="wave-target inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm font-medium border border-transparent hover:border-[var(--border-subtle)] transition-colors cursor-pointer"
-          >
-            <WaveText text="Contact Me" />
-          </button>
-        </div>
-
-        {/* Social Links */}
-        <div className="flex items-center justify-center gap-5 pt-3 text-xs font-mono text-[var(--text-secondary)]">
-          <span className="text-[var(--text-muted)]">Connect:</span>
-          <a
-            href="https://github.com/onlykrishna"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
-          >
-            <Github className="w-4 h-4" />
-            <span>GitHub</span>
-          </a>
-          <span className="text-[var(--border-strong)]">•</span>
-          <a
-            href="https://www.linkedin.com/in/krishna-maurya-77650a22b/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
-          >
-            <Linkedin className="w-4 h-4" />
-            <span>LinkedIn</span>
-          </a>
-          <span className="text-[var(--border-strong)]">•</span>
-          <a
-            href="mailto:krishnamaurya2204@gmail.com"
-            className="flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
-          >
-            <Mail className="w-4 h-4" />
-            <span>Email</span>
-          </a>
-        </div>
+            <span className="w-1 h-2 rounded-full bg-[var(--accent)]" />
+          </motion.span>
+        </button>
       </div>
     </section>
   );

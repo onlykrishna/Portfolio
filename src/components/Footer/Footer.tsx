@@ -2,10 +2,10 @@ import React from 'react';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { WaveText } from '../WaveText/WaveText';
 import { CrowdScene } from './CrowdScene';
-import { Theme } from '../../hooks/useTheme';
+import { ResolvedTheme } from '../../hooks/useTheme';
 
 interface FooterProps {
-  theme: Theme;
+  theme: ResolvedTheme;
 }
 
 export const Footer: React.FC<FooterProps> = ({ theme }) => {
@@ -18,31 +18,36 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
   const exploreLinks = [
     { label: 'Home', href: '#home' },
     { label: 'About', href: '#about' },
-    { label: 'Expertise', href: '#expertise' },
-    { label: 'Experience', href: '#experience' },
+    { label: 'Universe', href: '#expertise' },
     { label: 'Projects', href: '#projects' },
-    { label: 'Achievements', href: '#achievements' },
+    { label: 'Experience', href: '#experience' },
+    { label: 'Terminal', href: '#terminal' },
+    { label: 'GitHub', href: '#github' },
     { label: 'Contact', href: '#contact' },
   ];
 
   return (
-    <footer className="relative bg-[var(--bg-primary)] text-[var(--text-primary)] pt-14 sm:pt-20 pb-0 overflow-hidden border-t border-[var(--border-subtle)] transition-colors duration-200">
-      {/* Top Section: 3-Column Identity & Navigation */}
+    <footer className="relative bg-[var(--bg-primary)] text-[var(--text-primary)] pt-14 sm:pt-20 pb-0 overflow-hidden border-t border-[var(--border-subtle)] transition-colors duration-300">
+      {/* Subtle Top Gradient Accent Line */}
+      <div
+        className="absolute top-0 left-0 right-0 h-[1px] opacity-60"
+        style={{ background: 'linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent)' }}
+        aria-hidden="true"
+      />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 items-start">
 
-          {/* Col 1: Identity & Subtitle */}
           <div className="md:col-span-4 space-y-2">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[var(--text-primary)] tracking-tight">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text-primary)] tracking-tight">
               Krishna<span className="text-[var(--accent-ink)]">.</span>
             </h2>
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed font-sans">
               Software Engineer &amp;<br />
-              AI / Full-Stack Developer.
+              Flutter · AI · Full-Stack Developer.
             </p>
           </div>
 
-          {/* Col 2: Explore Navigation */}
           <nav aria-label="Footer navigation" className="md:col-span-5 space-y-3">
             <p className="text-xs font-mono uppercase tracking-widest text-[var(--text-secondary)] font-semibold">
               Explore
@@ -60,7 +65,6 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
             </div>
           </nav>
 
-          {/* Col 3: Get in Touch & Copyright */}
           <div className="md:col-span-3 space-y-3">
             <p className="text-xs font-mono uppercase tracking-widest text-[var(--text-secondary)] font-semibold">
               Get in touch
@@ -75,7 +79,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
               </a>
 
               <span className="text-xs text-[var(--text-secondary)] block pt-1 font-mono">
-                &copy; {currentYear} Krishna Maurya
+                &copy; {currentYear} Krishna Maurya · krishnamaurya.tech
               </span>
             </div>
           </div>
@@ -85,7 +89,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
 
       {/* Middle Row */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 pb-6 sm:pb-8">
-        <h3 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--text-primary)]">
+        <h3 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--text-primary)]">
           See you around<span className="text-[var(--accent-ink)]">.</span>
         </h3>
 
@@ -100,14 +104,17 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
         </button>
       </div>
 
-      {/* Full-Width Interactive Crowd Scene */}
+      {/* Interactive Crowd Scene */}
       <CrowdScene theme={theme} />
 
-      {/* Bottom Caption Row */}
+      {/* Bottom Caption & Easter Egg Row */}
       <div className="w-full bg-[var(--bg-primary)] border-t border-[var(--border-subtle)] py-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
           <small className="text-[11px] font-mono text-[var(--text-secondary)] tracking-wide">
             Finally, some traffic on my website.
+          </small>
+          <small className="text-[11px] font-mono text-[var(--text-muted)] tracking-wide">
+            Tip: Press Ctrl/Cmd+K or run &quot;neofetch&quot; in the terminal
           </small>
         </div>
       </div>

@@ -1,0 +1,290 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { MotionLevel } from '../../hooks/useTheme';
+
+export const SPRING_EASE = [0.16, 1, 0.3, 1] as const;
+
+interface RevealProps {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  direction?: 'up' | 'down' | 'left' | 'right' | 'none';
+  motionLevel?: MotionLevel;
+}
+
+export const Reveal: React.FC<RevealProps> = ({
+  children,
+  className = '',
+  delay = 0,
+  direction = 'up',
+  motionLevel = 'full',
+}) => {
+  if (motionLevel === 'minimal') {
+    return <div className={className}>{children}</div>;
+  }
+
+  const offset = motionLevel === 'reduced' ? 8 : 24;
+  const initialOffset =
+    direction === 'up'
+      ? { y: offset }
+      : direction === 'down'
+      ? { y: -offset }
+      : direction === 'left'
+      ? { x: offset }
+      : direction === 'right'
+      ? { x: -offset }
+      : {};
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, ...initialOffset }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{
+        duration: motionLevel === 'reduced' ? 0.25 : 0.6,
+        delay: motionLevel === 'reduced' ? 0 : delay,
+        ease: SPRING_EASE,
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+interface StaggerContainerProps {
+  children: React.ReactNode;
+  className?: string;
+  staggerDelay?: number;
+  motionLevel?: MotionLevel;
+}
+
+export const StaggerContainer: React.FC<StaggerContainerProps> = ({
+  children,
+  className = '',
+  staggerDelay = 0.09,
+  motionLevel = 'full',
+}) => {
+  if (motionLevel === 'minimal') {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.08 }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: motionLevel === 'reduced' ? 0.03 : staggerDelay,
+          },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+export const StaggerItem: React.FC<{ children: React.ReactNode; className?: string }> = ({
+  children,
+  className = '',
+}) => (
+  <motion.div
+    variants={{
+      hidden: { opacity: 0, y: 18 },
+      visible: {
+        opacity: 1,
+        y: 0,
+        transition: { duration: 0.55, ease: SPRING_EASE },
+      },
+    }}
+    className={className}
+  >
+    {children}
+  </motion.div>
+);
+
+interface ClipRevealProps {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  motionLevel?: MotionLevel;
+}
+
+export const ClipReveal: React.FC<ClipRevealProps> = ({
+  children,
+  className = '',
+  delay = 0,
+  motionLevel = 'full',
+}) => {
+  if (motionLevel !== 'full') {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial={{ clipPath: 'inset(10% 0% 10% 0% round 16px)' }}
+      whileInView={{ clipPath: 'inset(0% 0% 0% 0% round 16px)' }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.72, delay, ease: SPRING_EASE }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+interface MagneticProps {
+  children: React.ReactNode;
+  className?: string;
+  strength?: number;
+  motionLevel?: MotionLevel;
+}
+
+export const Magnetic: React.FC<MagneticProps> = ({
+  children,
+  className = '',
+  strength = 0.28,
+  motionLevel = 'full',
+}) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 260, damping: 20, mass: 0.5 });
+  const springY = useSpring(y, { stiffness: 260, damping: 20, mass: 0.5 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (motionLevel !== 'full' || !ref.current) return;
+    if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
+    const rect = ref.current.getBoundingClientRect();
+    const offsetX = (e.clientX - (rect.left + rect.width / 2)) * strength;
+    const offsetY = (e.clientY - (rect.top + rect.height / 2)) * strength;
+    x.set(offsetX);
+    y.set(offsetY);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      style={motionLevel === 'full' ? { x: springX, y: springY } : undefined}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={`inline-flex ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+interface TiltCardProps {
+  children: React.ReactNode;
+  className?: string;
+  motionLevel?: MotionLevel;
+}
+
+export const TiltCard: React.FC<TiltCardProps> = ({
+  children,
+  className = '',
+  motionLevel = 'full',
+}) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [5, -5]), {
+    stiffness: 220,
+    damping: 22,
+  });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-5, 5]), {
+    stiffness: 220,
+    damping: 22,
+  });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (motionLevel !== 'full' || !ref.current) return;
+    if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
+    const rect = ref.current.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={
+        motionLevel === 'full'
+          ? { rotateX, rotateY, transformPerspective: 1000, transformStyle: 'preserve-3d' }
+          : undefined
+      }
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+interface AnimatedCounterProps {
+  target: number;
+  decimals?: number;
+  suffix?: string;
+  motionLevel?: MotionLevel;
+}
+
+export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
+  target,
+  decimals = 0,
+  suffix = '',
+  motionLevel = 'full',
+}) => {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.4 });
+  const [value, setValue] = useState(motionLevel === 'minimal' ? target : 0);
+
+  useEffect(() => {
+    if (!isInView) return;
+    if (motionLevel === 'minimal') {
+      setValue(target);
+      return;
+    }
+
+    const duration = motionLevel === 'reduced' ? 400 : 1050;
+    const start = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setValue(target * eased);
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        setValue(target);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isInView, target, motionLevel]);
+
+  return (
+    <span ref={ref}>
+      {decimals > 0 ? value.toFixed(decimals) : Math.round(value)}
+      {suffix}
+    </span>
+  );
+};

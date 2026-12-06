@@ -8,16 +8,24 @@ import {
   Copy,
   Sparkles,
   ArrowUpRight,
-  AlertCircle
+  AlertCircle,
+  Download,
+  Loader2,
 } from 'lucide-react';
 import { WaveText } from '../../components/WaveText/WaveText';
+import { MotionLevel } from '../../hooks/useTheme';
+import { Magnetic, Reveal } from '../../components/Motion/MotionPrimitives';
 
-export const Contact: React.FC = () => {
+interface ContactProps {
+  motionLevel: MotionLevel;
+}
+
+export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     subject: '',
-    message: ''
+    message: '',
   });
 
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -65,48 +73,48 @@ export const Contact: React.FC = () => {
     );
     const mailtoUrl = `mailto:${emailAddress}?subject=${subjectParam}&body=${bodyParam}`;
 
-    window.location.href = mailtoUrl;
-
-    setStatusMessage(
-      'Your default email client has been opened with your message draft. If it did not launch, click "Copy Email" to message me directly!'
-    );
-    setIsSubmitting(false);
+    window.setTimeout(() => {
+      window.location.href = mailtoUrl;
+      setStatusMessage(
+        'Your default email client has been opened with your message draft. If it did not launch, click "Copy Email" to message me directly!'
+      );
+      setIsSubmitting(false);
+    }, 220);
   };
 
   return (
     <section
       id="contact"
-      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-200 overflow-hidden"
+      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-hidden"
     >
-      {/* Glow effect */}
       <div
-        className="absolute bottom-0 right-1/4 w-[500px] h-[300px] bg-[#B7F34A]/[0.06] dark:bg-[#B7F34A]/[0.04] rounded-full blur-[140px] pointer-events-none"
+        className="absolute bottom-0 right-1/4 w-[500px] h-[300px] rounded-full blur-[140px] pointer-events-none opacity-20"
+        style={{ background: 'radial-gradient(circle, var(--accent), transparent 70%)' }}
         aria-hidden="true"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Section Header */}
-        <div className="space-y-3 mb-12 sm:mb-16 max-w-2xl">
+        <Reveal motionLevel={motionLevel} className="space-y-3 mb-12 sm:mb-16 max-w-2xl">
           <span className="font-mono text-xs uppercase tracking-wider text-[var(--accent-ink)] font-semibold flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#65a30d] dark:bg-[#B7F34A]" />
-            Initiate Contact
+            <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+            08 // Initiate Contact
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[var(--text-primary)] tracking-tight">
-            Have an Idea? Let's Build Something Meaningful.
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
+            Let&apos;s Build Something Meaningful.
           </h2>
           <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-            I'm always interested in connecting with people who are building innovative products, solving interesting engineering problems or exploring new technologies.
+            Open to Software Engineering, Flutter/Mobile, and Full-Stack roles or technical collaborations.
           </p>
-        </div>
+        </Reveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 
           {/* Direct Channels Column (5 cols) */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="lg:col-span-5 space-y-5">
 
-            {/* Email Card with Copy button */}
-            <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors space-y-4 glow-card">
+            <div className="p-6 rounded-2xl glass-surface border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors space-y-4 glow-card">
               <div className="flex items-center justify-between">
                 <div className="p-2.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-[var(--accent-ink)]">
                   <Mail className="w-5 h-5" />
@@ -114,6 +122,7 @@ export const Contact: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
+                  data-cursor-label="COPY"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent-ink)] hover:border-[var(--border-accent)] transition-colors"
                 >
                   {copiedEmail ? (
@@ -145,7 +154,6 @@ export const Contact: React.FC = () => {
               </p>
             </div>
 
-            {/* Social Links Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <a
                 href="https://www.linkedin.com/in/krishna-maurya-77650a22b/"
@@ -180,26 +188,29 @@ export const Contact: React.FC = () => {
               </a>
             </div>
 
-            {/* Location & Status note */}
-            <div className="p-5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] space-y-2 text-xs font-mono text-[var(--text-secondary)]">
-              <div className="flex items-center gap-2 text-[var(--text-primary)]">
-                <span className="w-2 h-2 rounded-full bg-[#65a30d] dark:bg-[#B7F34A]" />
-                <span className="font-semibold">Location &amp; Availability</span>
-              </div>
-              <p>Based in Noida / Chandigarh, India. Open to on-site, hybrid, and remote engineering positions worldwide.</p>
-            </div>
+            <a
+              href="/Krishna_Maurya_Resume.pdf"
+              download="Krishna_Maurya_Resume.pdf"
+              className="w-full p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-accent)] flex items-center justify-between text-xs font-mono text-[var(--text-primary)] hover:text-[var(--accent-ink)] transition-colors"
+            >
+              <span className="flex items-center gap-2 font-semibold">
+                <Download className="w-4 h-4 text-[var(--accent-ink)]" />
+                Download Verified Resume (PDF)
+              </span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
 
           </div>
 
           {/* Contact Form Column (7 cols) */}
           <div className="lg:col-span-7">
-            <div className="p-6 sm:p-8 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-2xl">
+            <div className="p-6 sm:p-8 rounded-3xl glass-surface border border-[var(--border-subtle)] shadow-2xl">
               <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)] mb-6">
                 <div>
-                  <h3 className="text-lg font-bold text-[var(--text-primary)]">Send a Direct Message</h3>
+                  <h3 className="font-display text-lg font-bold text-[var(--text-primary)]">Send a Direct Message</h3>
                   <p className="text-xs text-[var(--text-secondary)] font-mono">Generates a pre-formatted email draft</p>
                 </div>
-                <div className="w-2.5 h-2.5 rounded-full bg-[#65a30d] dark:bg-[#B7F34A]" />
+                <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -217,7 +228,7 @@ export const Contact: React.FC = () => {
                       placeholder="e.g. Alex Mercer"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent-ink)] transition-colors"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] transition-colors"
                     />
                   </div>
 
@@ -234,7 +245,7 @@ export const Contact: React.FC = () => {
                       placeholder="name@company.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent-ink)] transition-colors"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] transition-colors"
                     />
                   </div>
                 </div>
@@ -251,7 +262,7 @@ export const Contact: React.FC = () => {
                     placeholder="Project Inquiry / Job Opportunity / Collaboration"
                     value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent-ink)] transition-colors"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] transition-colors"
                   />
                 </div>
 
@@ -267,7 +278,7 @@ export const Contact: React.FC = () => {
                     placeholder="Tell me about what you're building, the timeline, technical requirements, or role details..."
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent-ink)] transition-colors resize-none"
+                    className="w-full px-4 py-3 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
                   />
                 </div>
 
@@ -294,24 +305,25 @@ export const Contact: React.FC = () => {
                   </div>
                 )}
 
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="wave-target wave-accent-btn w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[#B7F34A] text-[#080B0A] text-sm font-bold hover:bg-[#c6fa5e] transition-all shadow-glow hover:shadow-glow-lg cursor-pointer disabled:opacity-60"
-                >
-                  <Send className="w-4 h-4" />
-                  <WaveText text="Send Message via Email Client" />
-                </button>
+                <Magnetic motionLevel={motionLevel} className="w-full">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="wave-target wave-accent-btn w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-bold transition-all shadow-glow hover:shadow-glow-lg cursor-pointer disabled:opacity-60"
+                  >
+                    {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                    <WaveText text={isSubmitting ? 'Opening Mail Client...' : 'Send Message via Email Client'} />
+                  </button>
+                </Magnetic>
 
                 <p className="text-[11px] text-center font-mono text-[var(--text-secondary)] pt-1">
-                  Fallback notice: Directly drafts in your email client to ensure reliable message delivery without silent form drop.
+                  Fallback notice: Directly drafts in your email client to ensure reliable delivery without silent form drop.
                 </p>
               </form>
             </div>
           </div>
 
         </div>
-
       </div>
     </section>
   );

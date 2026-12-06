@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useCallback, useState } from 'react';
-import { Theme } from '../../hooks/useTheme';
+import { ResolvedTheme } from '../../hooks/useTheme';
 
 interface Character {
   cell: number;
@@ -17,7 +17,7 @@ const T = (e: number): number => {
 };
 
 interface CrowdSceneProps {
-  theme: Theme;
+  theme: ResolvedTheme;
 }
 
 export const CrowdScene: React.FC<CrowdSceneProps> = ({ theme }) => {
@@ -312,7 +312,8 @@ export const CrowdScene: React.FC<CrowdSceneProps> = ({ theme }) => {
 
       {/* Subtle Lime Accent Glow at Ground Line */}
       <div
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-12 bg-[#B7F34A]/[0.06] blur-2xl pointer-events-none z-0"
+        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-12 blur-2xl pointer-events-none z-0"
+        style={{ backgroundColor: 'var(--accent)', opacity: 0.07 }}
         aria-hidden="true"
       />
 

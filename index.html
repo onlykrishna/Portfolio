@@ -1,33 +1,44 @@
 <!doctype html>
-<html lang="en" class="dark scroll-smooth overflow-x-hidden">
+<html lang="en" class="dark scroll-smooth overflow-x-hidden" data-accent="cyan" data-motion="full">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/km-icon.svg" />
     <link rel="canonical" href="https://krishnamaurya.tech/" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#080B0A" />
+    <meta name="theme-color" content="#05070B" />
 
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('km-portfolio-theme');
+          var savedMode = localStorage.getItem('km-theme-mode');
           var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-          var theme = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+          var mode = (savedMode === 'light' || savedMode === 'dark' || savedMode === 'system') ? savedMode : 'dark';
+          var resolved = mode === 'system' ? (prefersLight ? 'light' : 'dark') : mode;
           var root = document.documentElement;
-          if (theme === 'dark') {
+          if (resolved === 'dark') {
             root.classList.add('dark');
             root.classList.remove('light');
           } else {
             root.classList.remove('dark');
             root.classList.add('light');
           }
+          var savedAccent = localStorage.getItem('km-accent-color');
+          if (savedAccent === 'cyan' || savedAccent === 'blue' || savedAccent === 'violet' || savedAccent === 'mono' || savedAccent === 'lime') {
+            root.setAttribute('data-accent', savedAccent);
+          }
+          var savedMotion = localStorage.getItem('km-motion-level');
+          if (savedMotion === 'full' || savedMotion === 'reduced' || savedMotion === 'minimal') {
+            root.setAttribute('data-motion', savedMotion);
+          } else if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            root.setAttribute('data-motion', 'reduced');
+          }
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'dark' ? '#080B0A' : '#F6F8F6');
+          if (meta) meta.setAttribute('content', resolved === 'dark' ? '#05070B' : '#F8FAFC');
         } catch (e) {}
       })();
     </script>
 
-    <title>Krishna Maurya | Software Engineer | AI &amp; Full-Stack Developer</title>
+    <title>Krishna Maurya | Software Engineer | AI, Flutter &amp; Full-Stack Developer</title>
     <meta name="description" content="Portfolio of Krishna Maurya — Software Engineer specializing in AI Engineering, Cross-Platform Mobile (Flutter), Backend Architecture (FastAPI, Node.js), and Full-Stack systems." />
     <meta name="keywords" content="Krishna Maurya, Software Engineer, AI Engineer, Flutter Developer, Full Stack Developer, Python, FastAPI, React, LLM, RAG" />
     <meta name="author" content="Krishna Maurya" />
@@ -49,7 +60,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
     <!-- Schema.org JSON-LD -->
     <script type="application/ld+json">
@@ -61,7 +72,7 @@
           "@id": "https://krishnamaurya.tech/#person",
           "name": "Krishna Maurya",
           "image": "https://krishnamaurya.tech/krishna_linkedin.jpg",
-          "jobTitle": "Software Engineer | AI & Full-Stack Developer",
+          "jobTitle": "Software Engineer | AI, Flutter & Full-Stack Developer",
           "description": "Software Engineer passionate about building intelligent, scalable and user-focused digital products across mobile, AI, and backend systems.",
           "email": "mailto:krishnamaurya2204@gmail.com",
           "url": "https://krishnamaurya.tech/",
@@ -94,7 +105,7 @@
     }
     </script>
   </head>
-  <body class="bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-[#B7F34A]/25 selection:text-[var(--accent-ink)] antialiased overflow-x-hidden transition-colors duration-200">
+  <body class="bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-[var(--accent)]/25 selection:text-[var(--accent-ink)] antialiased overflow-x-hidden transition-colors duration-300">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

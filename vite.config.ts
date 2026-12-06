@@ -10,4 +10,14 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'motion-vendor': ['framer-motion'],
+          icons: ['lucide-react'],
+        },
+      },
+    },
+  },
 })
