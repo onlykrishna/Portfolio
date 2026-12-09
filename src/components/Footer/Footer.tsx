@@ -3,6 +3,7 @@ import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { WaveText } from '../WaveText/WaveText';
 import { CrowdScene } from './CrowdScene';
 import { ResolvedTheme } from '../../hooks/useTheme';
+import { ObfuscatedEmail } from '../Common/ObfuscatedEmail';
 
 interface FooterProps {
   theme: ResolvedTheme;
@@ -37,14 +38,13 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 items-start">
-
           <div className="md:col-span-4 space-y-2">
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text-primary)] tracking-tight">
               Krishna<span className="text-[var(--accent-ink)]">.</span>
             </h2>
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed font-sans">
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed font-sans">
               Software Engineer &amp;<br />
-              Flutter · AI · Full-Stack Developer.
+              AI · Flutter · Full-Stack Developer.
             </p>
           </div>
 
@@ -70,20 +70,20 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
               Get in touch
             </p>
             <div className="space-y-2">
-              <a
-                href="mailto:krishnamaurya2204@gmail.com"
-                className="wave-target text-sm text-[var(--text-primary)] hover:text-[var(--accent-ink)] transition-colors inline-flex items-center gap-1.5 break-all"
-              >
-                <WaveText text="krishnamaurya2204@gmail.com" />
-                <ArrowUpRight className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" />
-              </a>
+              <ObfuscatedEmail className="wave-target text-sm text-[var(--text-primary)] hover:text-[var(--accent-ink)] transition-colors inline-flex items-center gap-1.5 break-all">
+                {(decoded) => (
+                  <>
+                    <WaveText text={decoded} />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[var(--accent-ink)] shrink-0" />
+                  </>
+                )}
+              </ObfuscatedEmail>
 
               <span className="text-xs text-[var(--text-secondary)] block pt-1 font-mono">
                 &copy; {currentYear} Krishna Maurya · krishnamaurya.tech
               </span>
             </div>
           </div>
-
         </div>
       </div>
 
@@ -107,13 +107,13 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
       {/* Interactive Crowd Scene */}
       <CrowdScene theme={theme} />
 
-      {/* Bottom Caption & Easter Egg Row (clearance for floating Ask AI button) */}
+      {/* Bottom Keyboard Bar (clearance for floating Ask AI button) */}
       <div className="w-full bg-[var(--bg-primary)] border-t border-[var(--border-subtle)] pt-4 pb-16 sm:py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 sm:pr-40 lg:pr-44 flex flex-wrap items-center justify-between gap-2">
-          <small className="text-[11px] font-mono text-[var(--text-secondary)] tracking-wide">
-            Finally, some traffic on my website.
+          <small className="text-xs font-mono text-[var(--text-secondary)] tracking-wide">
+            &copy; {currentYear} Krishna Maurya · AI, Mobile &amp; Backend Engineering
           </small>
-          <small className="text-[11px] font-mono text-[var(--text-muted)] tracking-wide">
+          <small className="text-xs font-mono text-[var(--text-muted)] tracking-wide">
             Tip: Press Ctrl/Cmd+K or run &quot;neofetch&quot; in the terminal
           </small>
         </div>

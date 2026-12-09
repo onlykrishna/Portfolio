@@ -5,6 +5,7 @@ import { experiences } from '../../data/experience';
 import { Project } from '../../types';
 import { MotionLevel, ThemeMode } from '../../hooks/useTheme';
 import { Reveal } from '../../components/Motion/MotionPrimitives';
+import { getContactEmail } from '../../utils/contactInfo';
 
 interface DeveloperTerminalProps {
   motionLevel: MotionLevel;
@@ -243,7 +244,7 @@ export const DeveloperTerminal: React.FC<DeveloperTerminalProps> = ({
 
       case 'contact':
         appendEntry(cmd, [
-          '  Email    : krishnamaurya2204@gmail.com',
+          `  Email    : ${getContactEmail()}`,
           '  GitHub   : https://github.com/onlykrishna',
           '  LinkedIn : https://www.linkedin.com/in/krishna-maurya-77650a22b/',
           '  Website  : https://krishnamaurya.tech/',

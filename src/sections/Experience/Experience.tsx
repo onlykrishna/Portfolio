@@ -26,7 +26,7 @@ export const Experience: React.FC<ExperienceProps> = ({ motionLevel }) => {
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
               Professional Experience.
             </h2>
-            <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl">
+            <p className="text-base text-[var(--text-secondary)] max-w-xl">
               Consistent progression from Intern to Associate Software Engineer at Aeologic Technologies, delivering production systems.
             </p>
           </div>

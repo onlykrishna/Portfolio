@@ -210,7 +210,7 @@ export function generateStaticRootHtml(): string {
     <section id="contact" class="space-y-3">
       <h2 class="text-2xl font-bold">Contact &amp; Links</h2>
       <ul class="space-y-1 text-sm font-mono">
-        <li>Email: <a href="mailto:${escapeHtml(PORTFOLIO_PROFILE.email)}">${escapeHtml(PORTFOLIO_PROFILE.email)}</a></li>
+        <li>Email: <span aria-label="Direct contact email">krishnamaurya2204 [at] gmail [dot] com</span></li>
         <li>GitHub: <a href="${escapeHtml(PORTFOLIO_PROFILE.github)}">${escapeHtml(PORTFOLIO_PROFILE.github)}</a></li>
         <li>LinkedIn: <a href="${escapeHtml(PORTFOLIO_PROFILE.linkedin)}">${escapeHtml(PORTFOLIO_PROFILE.linkedin)}</a></li>
         <li>Website: <a href="${escapeHtml(PORTFOLIO_PROFILE.website)}">${escapeHtml(PORTFOLIO_PROFILE.website)}</a></li>

@@ -3,7 +3,7 @@ import { projects } from '../../data/projects';
 import { Project } from '../../types';
 import { MotionLevel } from '../../hooks/useTheme';
 import { Reveal } from '../../components/Motion/MotionPrimitives';
-import { Cpu, Smartphone, Server, Layout, Database, Wrench, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Cpu, Smartphone, Server, Layout, Database, ArrowUpRight, Sparkles } from 'lucide-react';
 
 interface ExpertiseProps {
   motionLevel: MotionLevel;
@@ -27,41 +27,36 @@ interface DomainGroup {
 }
 
 const DOMAIN_GROUPS: DomainGroup[] = [
-  { id: 'mobile', name: 'Mobile', angleDeg: -90, icon: <Smartphone className="w-4 h-4" /> },
-  { id: 'ai', name: 'AI & ML', angleDeg: -30, icon: <Cpu className="w-4 h-4" /> },
-  { id: 'backend', name: 'Backend', angleDeg: 30, icon: <Server className="w-4 h-4" /> },
-  { id: 'database', name: 'Database', angleDeg: 90, icon: <Database className="w-4 h-4" /> },
-  { id: 'frontend', name: 'Frontend', angleDeg: 150, icon: <Layout className="w-4 h-4" /> },
-  { id: 'tools', name: 'Dev & Cloud', angleDeg: -150, icon: <Wrench className="w-4 h-4" /> },
+  { id: 'ai', name: 'AI / ML', angleDeg: -90, icon: <Cpu className="w-4 h-4" /> },
+  { id: 'mobile', name: 'Mobile', angleDeg: -18, icon: <Smartphone className="w-4 h-4" /> },
+  { id: 'backend', name: 'Backend', angleDeg: 54, icon: <Server className="w-4 h-4" /> },
+  { id: 'database', name: 'Data / Infra', angleDeg: 126, icon: <Database className="w-4 h-4" /> },
+  { id: 'frontend', name: 'Frontend', angleDeg: 198, icon: <Layout className="w-4 h-4" /> },
 ];
 
 const TECH_NODES: TechNode[] = [
+  // AI / ML
+  { id: 'openai', label: 'OpenAI & Gemini', group: 'ai', summary: 'Adaptive reasoning, structured evaluation guardrails, and multimodal proctoring.', connectedTo: ['fastapi', 'python', 'rag'], projectIds: ['ai-launch-path', 'ai-interview-platform'] },
+  { id: 'rag', label: 'RAG & Voice AI', group: 'ai', summary: 'Citation-backed document retrieval, Deepgram STT, MediaPipe vision, and Edge TTS pipelines.', connectedTo: ['openai', 'llamacpp', 'objectbox', 'python'], projectIds: ['ai-launch-path', 'ai-interview-platform', 'offline-ai-assistant'] },
+  { id: 'llamacpp', label: 'Ollama & llama.cpp', group: 'ai', summary: 'Quantized GGUF local LLM inference on mobile silicon via Dart FFI.', connectedTo: ['flutter', 'dart', 'objectbox', 'rag'], projectIds: ['offline-ai-assistant'] },
   // Mobile
   { id: 'flutter', label: 'Flutter', group: 'mobile', summary: 'Cross-platform production apps with Clean Architecture, custom painters, and 60fps UI pipelines.', connectedTo: ['dart', 'bloc', 'firebase', 'fastapi', 'llamacpp'], projectIds: ['offline-ai-assistant', 'lollipop', 'runmate', 'lotew'] },
-  { id: 'dart', label: 'Dart', group: 'mobile', summary: 'Strongly typed mobile & FFI systems powering Flutter UIs and C++ native bindings.', connectedTo: ['flutter', 'bloc', 'llamacpp'], projectIds: ['offline-ai-assistant', 'lollipop', 'runmate'] },
+  { id: 'dart', label: 'Dart & FFI', group: 'mobile', summary: 'Strongly typed mobile & FFI systems powering Flutter UIs and C++ native bindings.', connectedTo: ['flutter', 'bloc', 'llamacpp'], projectIds: ['offline-ai-assistant', 'lollipop', 'runmate'] },
   { id: 'bloc', label: 'BLoC & GetX', group: 'mobile', summary: 'Predictable state management and modular dependency injection across enterprise Flutter apps.', connectedTo: ['flutter', 'dart'], projectIds: ['lollipop', 'offline-ai-assistant'] },
-  // Frontend
-  { id: 'react', label: 'React', group: 'frontend', summary: 'Component-driven interactive web applications, dashboards, and real-time AI interfaces.', connectedTo: ['typescript', 'javascript', 'tailwind', 'nodejs'], projectIds: ['ai-interview-platform', 'dhun-musicals', 'scalvicon'] },
-  { id: 'typescript', label: 'TypeScript', group: 'frontend', summary: 'End-to-end type safety across React, Next.js, and Node.js applications.', connectedTo: ['react', 'javascript', 'nodejs'], projectIds: ['dhun-musicals', 'scalvicon'] },
-  { id: 'javascript', label: 'JavaScript', group: 'frontend', summary: 'Modern ES2020+ browser APIs, WebSockets, and Web Audio integrations.', connectedTo: ['react', 'typescript', 'nodejs', 'express'], projectIds: ['dhun-musicals', 'runmate'] },
   // Backend
-  { id: 'nodejs', label: 'Node.js', group: 'backend', summary: 'Event-driven API servers, JWT authentication, and Socket.IO real-time messaging.', connectedTo: ['express', 'mongodb', 'react', 'typescript'], projectIds: ['runmate', 'dhun-musicals'] },
-  { id: 'express', label: 'Express.js', group: 'backend', summary: 'RESTful API routing, middleware validation, and geospatial query services.', connectedTo: ['nodejs', 'mongodb', 'mysql'], projectIds: ['runmate'] },
-  { id: 'fastapi', label: 'FastAPI', group: 'backend', summary: 'High-concurrency async Python microservices, WebSockets, and AI inference gateways.', connectedTo: ['python', 'postgresql', 'openai', 'flutter'], projectIds: ['ai-launch-path', 'ai-interview-platform', 'lotew'] },
+  { id: 'fastapi', label: 'FastAPI', group: 'backend', summary: 'High-concurrency async Python microservices, WebSockets, and AI inference gateways.', connectedTo: ['python', 'mysql', 'openai', 'flutter'], projectIds: ['ai-launch-path', 'ai-interview-platform', 'lotew'] },
   { id: 'python', label: 'Python', group: 'backend', summary: 'Backend services, Celery workers, audio/NLP pipelines, and resume parsing.', connectedTo: ['fastapi', 'openai', 'rag'], projectIds: ['ai-launch-path', 'ai-interview-platform', 'lotew'] },
-  // Database
-  { id: 'mongodb', label: 'MongoDB', group: 'database', summary: 'Document storage and 2dsphere geospatial indexing for location matching.', connectedTo: ['nodejs', 'express'], projectIds: ['runmate'] },
-  { id: 'mysql', label: 'MySQL / Postgres', group: 'database', summary: 'Relational schemas, SQLAlchemy migrations, and Supabase-backed persistence.', connectedTo: ['fastapi', 'express', 'docker'], projectIds: ['ai-launch-path', 'lotew'] },
-  { id: 'firebase', label: 'Firebase', group: 'database', summary: 'Auth, Cloud Firestore, Realtime DB, Cloud Functions, Crashlytics, and App Check.', connectedTo: ['flutter', 'react', 'git'], projectIds: ['lollipop'] },
-  { id: 'objectbox', label: 'ObjectBox & Qdrant', group: 'database', summary: 'On-device embedded vectors and cloud vector search for RAG retrieval.', connectedTo: ['rag', 'llamacpp', 'fastapi'], projectIds: ['offline-ai-assistant', 'ai-interview-platform'] },
-  // AI
-  { id: 'openai', label: 'OpenAI & Gemini', group: 'ai', summary: 'Adaptive reasoning, structured evaluation guardrails, and multimodal proctoring.', connectedTo: ['fastapi', 'python', 'rag'], projectIds: ['ai-launch-path', 'ai-interview-platform'] },
-  { id: 'rag', label: 'RAG & Voice AI', group: 'ai', summary: 'Citation-backed document retrieval, Deepgram STT, Whisper, and neural TTS pipelines.', connectedTo: ['openai', 'llamacpp', 'objectbox', 'python'], projectIds: ['ai-launch-path', 'ai-interview-platform', 'offline-ai-assistant'] },
-  { id: 'llamacpp', label: 'Ollama & llama.cpp', group: 'ai', summary: 'Quantized GGUF local LLM inference on mobile silicon via Dart FFI.', connectedTo: ['flutter', 'dart', 'objectbox', 'rag'], projectIds: ['offline-ai-assistant'] },
-  // Tools
-  { id: 'git', label: 'Git & GitHub', group: 'tools', summary: 'Branch workflows, CI/CD with GitHub Actions, and collaborative code reviews.', connectedTo: ['github', 'docker', 'firebase'], projectIds: ['scalvicon', 'offline-ai-assistant'] },
-  { id: 'postman', label: 'Postman & Docker', group: 'tools', summary: 'API contract verification and containerized service deployments.', connectedTo: ['git', 'fastapi', 'nodejs'], projectIds: ['lotew', 'ai-launch-path'] },
-  { id: 'github', label: 'AWS & Supabase', group: 'tools', summary: 'Cloud infrastructure, EC2 deployments, PostgreSQL hosting, and storage buckets.', connectedTo: ['git', 'fastapi', 'nodejs'], projectIds: ['ai-launch-path', 'runmate'] },
+  { id: 'nodejs', label: 'Node.js & Express', group: 'backend', summary: 'Event-driven REST APIs, JWT rotation, and Socket.IO real-time messaging.', connectedTo: ['mongodb', 'react', 'typescript'], projectIds: ['runmate', 'dhun-musicals'] },
+  // Data / Infra
+  { id: 'mysql', label: 'PostgreSQL', group: 'database', summary: 'Relational schemas, SQLAlchemy migrations, and Supabase-backed persistence.', connectedTo: ['fastapi', 'docker'], projectIds: ['ai-launch-path', 'lotew'] },
+  { id: 'mongodb', label: 'MongoDB', group: 'database', summary: 'Document storage and 2dsphere geospatial indexing for location matching.', connectedTo: ['nodejs', 'docker'], projectIds: ['runmate'] },
+  { id: 'firebase', label: 'Firebase', group: 'database', summary: 'Auth, Cloud Firestore, Realtime DB, Cloud Functions, Crashlytics, and App Check.', connectedTo: ['flutter', 'react'], projectIds: ['lollipop'] },
+  { id: 'objectbox', label: 'Qdrant & ObjectBox', group: 'database', summary: 'On-device embedded vectors and cloud vector search for RAG retrieval.', connectedTo: ['rag', 'llamacpp', 'fastapi'], projectIds: ['offline-ai-assistant', 'ai-interview-platform'] },
+  { id: 'docker', label: 'Docker & AWS', group: 'database', summary: 'Containerized deployments, CI/CD with GitHub Actions, and cloud compute hosting.', connectedTo: ['fastapi', 'nodejs', 'mysql'], projectIds: ['lotew', 'runmate'] },
+  // Frontend
+  { id: 'react', label: 'React', group: 'frontend', summary: 'Component-driven interactive web applications, dashboards, and real-time AI interfaces.', connectedTo: ['typescript', 'nodejs'], projectIds: ['ai-interview-platform', 'dhun-musicals', 'scalvicon'] },
+  { id: 'typescript', label: 'TypeScript', group: 'frontend', summary: 'End-to-end type safety across React and Node.js applications.', connectedTo: ['react', 'nodejs'], projectIds: ['dhun-musicals', 'scalvicon'] },
+  { id: 'javascript', label: 'JavaScript', group: 'frontend', summary: 'Modern ES2020+ browser APIs, WebSockets, and Web Audio integrations.', connectedTo: ['react', 'typescript', 'nodejs'], projectIds: ['dhun-musicals', 'runmate'] },
 ];
 
 export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProject }) => {
@@ -134,8 +129,8 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
             Connected Engineering Stack.
           </h2>
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl">
-            Select any technology node to illuminate its ecosystem connections, verified usage, and real projects built with it.
+          <p className="text-base text-[var(--text-secondary)] max-w-2xl">
+            Select any technology node across AI/ML, Mobile, Backend, Data/Infra, and Frontend to inspect verified projects built with it.
           </p>
         </Reveal>
 
@@ -255,14 +250,12 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
                   const shortText =
                     node.id === 'objectbox'
                       ? 'ObjectBox'
-                      : node.id === 'mysql'
-                      ? 'PostgreSQL'
                       : node.id === 'llamacpp'
                       ? 'llama.cpp'
                       : node.id === 'openai'
                       ? 'OpenAI / Gemini'
-                      : node.id === 'postman'
-                      ? 'Docker / API'
+                      : node.id === 'nodejs'
+                      ? 'Node.js'
                       : node.label;
                   const w = Math.max(68, shortText.length * 6.5 + 16);
                   return (

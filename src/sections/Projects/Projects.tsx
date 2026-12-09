@@ -4,18 +4,20 @@ import { Project } from '../../types';
 import { ProjectCard } from '../../components/ProjectCard/ProjectCard';
 import { MotionLevel } from '../../hooks/useTheme';
 import { Reveal, StaggerContainer, StaggerItem } from '../../components/Motion/MotionPrimitives';
-import { Sparkles, Smartphone, Cpu, Globe, Search, X, RotateCcw } from 'lucide-react';
+import { Sparkles, Smartphone, Cpu, Globe, Search, X, RotateCcw, ArrowUpRight, BookOpen } from 'lucide-react';
 
-type ProjectFilter = 'all' | 'flagship' | 'mobile' | 'ai' | 'web';
+type ProjectFilter = 'all' | 'ai' | 'mobile';
 
 interface ProjectsProps {
   motionLevel: MotionLevel;
   onSelectProject: (project: Project) => void;
 }
 
+const flagshipProjects = projects.filter((p) => p.tier !== 'client');
+const clientWorkProjects = projects.filter((p) => p.tier === 'client');
+
 function matchesFilter(project: Project, filter: ProjectFilter): boolean {
   if (filter === 'all') return true;
-  if (filter === 'flagship') return project.flagship;
   const lowerTags = project.tags.map((t) => t.toLowerCase());
   if (filter === 'ai') {
     return lowerTags.some(
@@ -27,15 +29,6 @@ function matchesFilter(project: Project, filter: ProjectFilter): boolean {
       (t) => t === 'flutter' || t.includes('mobile') || t === 'iot' || t === 'ble'
     );
   }
-  if (filter === 'web') {
-    return lowerTags.some(
-      (t) =>
-        t === 'e-commerce' ||
-        t === 'web architecture' ||
-        t === 'client systems' ||
-        t === 'live production'
-    );
-  }
   return true;
 }
 
@@ -45,18 +38,16 @@ export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject
 
   const counts = useMemo(
     () => ({
-      all: projects.length,
-      flagship: projects.filter((p) => matchesFilter(p, 'flagship')).length,
-      mobile: projects.filter((p) => matchesFilter(p, 'mobile')).length,
-      ai: projects.filter((p) => matchesFilter(p, 'ai')).length,
-      web: projects.filter((p) => matchesFilter(p, 'web')).length,
+      all: flagshipProjects.length,
+      ai: flagshipProjects.filter((p) => matchesFilter(p, 'ai')).length,
+      mobile: flagshipProjects.filter((p) => matchesFilter(p, 'mobile')).length,
     }),
     []
   );
 
   const filteredProjects = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return projects.filter((p) => {
+    return flagshipProjects.filter((p) => {
       if (!matchesFilter(p, filter)) return false;
       if (!q) return true;
       return (
@@ -95,10 +86,10 @@ export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject
               03 // Engineering Portfolio
             </span>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
-              Featured Projects.
+              Selected Work.
             </h2>
-            <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl">
-              Production systems, on-device AI models, published Play Store apps (Lollipop, Runmate), and distributed platforms.
+            <p className="text-base text-[var(--text-secondary)] max-w-xl leading-relaxed">
+              Six core systems spanning conversational &amp; on-device AI pipelines, Google Play mobile apps, and real-time backend architectures.
             </p>
           </div>
 
@@ -113,7 +104,7 @@ export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search Flutter, FastAPI, RAG..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
             />
             {searchQuery && (
               <button
@@ -133,37 +124,14 @@ export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject
           <button
             type="button"
             onClick={() => setFilter('all')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-mono transition-all ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-mono transition-all ${
               filter === 'all'
                 ? 'bg-[var(--accent)] text-[var(--accent-contrast)] font-bold shadow-glow-sm'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
             }`}
           >
-            All Systems ({counts.all})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter('flagship')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono transition-all ${
-              filter === 'flagship'
-                ? 'bg-[var(--accent)] text-[var(--accent-contrast)] font-bold shadow-glow-sm'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
-            }`}
-          >
             <Sparkles className="w-3 h-3" />
-            Flagship AI ({counts.flagship})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter('mobile')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono transition-all ${
-              filter === 'mobile'
-                ? 'bg-[var(--accent)] text-[var(--accent-contrast)] font-bold shadow-glow-sm'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
-            }`}
-          >
-            <Smartphone className="w-3 h-3" />
-            Mobile &amp; IoT ({counts.mobile})
+            All Systems ({counts.all})
           </button>
           <button
             type="button"
@@ -179,24 +147,24 @@ export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject
           </button>
           <button
             type="button"
-            onClick={() => setFilter('web')}
+            onClick={() => setFilter('mobile')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono transition-all ${
-              filter === 'web'
+              filter === 'mobile'
                 ? 'bg-[var(--accent)] text-[var(--accent-contrast)] font-bold shadow-glow-sm'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
             }`}
           >
-            <Globe className="w-3 h-3" />
-            Live Web &amp; E-Commerce ({counts.web})
+            <Smartphone className="w-3 h-3" />
+            Mobile &amp; IoT ({counts.mobile})
           </button>
         </div>
 
-        {/* Projects Grid or Empty State */}
+        {/* Flagship 6-Card Grid */}
         {filteredProjects.length > 0 ? (
           <StaggerContainer
             key={`${filter}-${searchQuery}`}
             motionLevel={motionLevel}
-            staggerDelay={0.08}
+            staggerDelay={0.07}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
           >
             {filteredProjects.map((project, idx) => (
@@ -216,10 +184,10 @@ export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject
         ) : (
           <div className="p-10 sm:p-14 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center space-y-4">
             <p className="text-base sm:text-lg font-bold text-[var(--text-primary)]">
-              No projects match "{searchQuery || filter}"
+              No projects match &quot;{searchQuery || filter}&quot;
             </p>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-md mx-auto">
-              Try searching for a different stack like Flutter, FastAPI, React, RAG, or reset your active filters.
+            <p className="text-base text-[var(--text-secondary)] max-w-md mx-auto">
+              Try searching for a different stack like Flutter, FastAPI, RAG, or reset your active filters.
             </p>
             <button
               type="button"
@@ -229,6 +197,83 @@ export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
             </button>
+          </div>
+        )}
+
+        {/* Compact Client Work Row */}
+        {clientWorkProjects.length > 0 && (
+          <div className="mt-14 pt-10 border-t border-[var(--border-subtle)] space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2">
+                <Globe className="w-4 h-4 text-[var(--accent-ink)]" />
+                <h3 className="font-display text-lg font-bold text-[var(--text-primary)]">
+                  Client Work
+                </h3>
+              </div>
+              <span className="text-xs font-mono text-[var(--text-muted)]">
+                Production web platforms shipped for businesses
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {clientWorkProjects.map((clientProj) => (
+                <article
+                  key={clientProj.id}
+                  className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs text-[var(--accent-ink)] font-semibold">
+                        {clientProj.category}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-[10px] font-mono text-[var(--text-secondary)]">
+                        Client Build
+                      </span>
+                    </div>
+                    <h4 className="font-display text-lg font-bold text-[var(--text-primary)]">
+                      {clientProj.title}
+                    </h4>
+                    <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+                      {clientProj.description}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border-subtle)]">
+                    <div className="flex flex-wrap gap-1.5">
+                      {clientProj.technologies.slice(0, 4).map((t) => (
+                        <span
+                          key={t}
+                          className="px-2 py-0.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-[11px] font-mono text-[var(--text-secondary)]"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-3 text-xs font-mono">
+                      <button
+                        type="button"
+                        onClick={() => onSelectProject(clientProj)}
+                        className="inline-flex items-center gap-1 text-[var(--text-primary)] hover:text-[var(--accent-ink)] font-semibold"
+                      >
+                        <BookOpen className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
+                        <span>Details</span>
+                      </button>
+                      {clientProj.links.live && (
+                        <a
+                          href={clientProj.links.live}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[var(--accent-ink)] hover:underline font-semibold"
+                        >
+                          <span>Live</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         )}
       </div>

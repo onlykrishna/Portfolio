@@ -111,6 +111,11 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
               <span className="font-mono text-xs px-2.5 py-1 rounded-md bg-[var(--accent-surface)] border border-[var(--border-accent)] text-[var(--accent-ink)] font-semibold shrink-0">
                 PROJECT {project.number}
               </span>
+              {project.statusBadge && (
+                <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 font-semibold shrink-0">
+                  {project.statusBadge}
+                </span>
+              )}
               <div className="min-w-0">
                 <h2
                   id="project-modal-title"
@@ -179,7 +184,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
             <div className="p-4 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] flex items-start gap-3">
               <Sparkles className="w-5 h-5 text-[var(--accent-ink)] shrink-0 mt-0.5" />
-              <p className="text-sm sm:text-base text-[var(--text-primary)] leading-relaxed">
+              <p className="text-base text-[var(--text-primary)] leading-relaxed">
                 {project.overview}
               </p>
             </div>
@@ -187,21 +192,21 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             {/* Problem & Solution */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="p-5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] space-y-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1.5">
+                <span className="text-xs font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400" />
                   Technical Challenge
                 </span>
-                <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                <p className="text-base text-[var(--text-secondary)] leading-relaxed">
                   {project.problem}
                 </p>
               </div>
 
               <div className="p-5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] space-y-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-ink)] font-semibold flex items-center gap-1.5">
+                <span className="text-xs font-mono uppercase tracking-wider text-[var(--accent-ink)] font-semibold flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
                   Engineering Solution
                 </span>
-                <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                <p className="text-base text-[var(--text-secondary)] leading-relaxed">
                   {project.solution}
                 </p>
               </div>

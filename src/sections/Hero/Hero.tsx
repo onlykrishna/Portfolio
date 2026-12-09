@@ -16,6 +16,7 @@ import { WaveText } from '../../components/WaveText/WaveText';
 import { HeroCanvas } from '../../components/HeroCanvas/HeroCanvas';
 import { Magnetic, SPRING_EASE } from '../../components/Motion/MotionPrimitives';
 import { AccentColor, MotionLevel, ResolvedTheme } from '../../hooks/useTheme';
+import { getMailtoHref } from '../../utils/contactInfo';
 
 const NeuralGlobe = lazy(() => import('../../components/ThreeGlobe/NeuralGlobe'));
 
@@ -174,8 +175,8 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
               </div>
             </div>
 
-            {/* Concise Immediate Identity Summary */}
-            <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+            {/* Concise Immediate Identity Summary (>=16px body) */}
+            <p className="text-base text-[var(--text-secondary)] max-w-2xl mx-auto lg:mx-0 leading-relaxed">
               Engineering production cross-platform <strong className="text-[var(--text-primary)]">Flutter</strong> apps,{' '}
               <strong className="text-[var(--text-primary)]">on-device AI &amp; RAG</strong> pipelines, and scalable{' '}
               <strong className="text-[var(--text-primary)]">FastAPI / React / Node.js</strong> architectures.
@@ -243,7 +244,7 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
               </a>
               <span className="text-[var(--border-strong)]">•</span>
               <a
-                href="mailto:krishnamaurya2204@gmail.com"
+                href={getMailtoHref()}
                 className="flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
               >
                 <Mail className="w-4 h-4" />

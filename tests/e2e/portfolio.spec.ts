@@ -309,16 +309,16 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
 
     // Projects filter chips + empty state + reset
     await page.locator('#projects').scrollIntoViewIfNeeded();
-    await page.getByRole('button', { name: /Flagship AI/i }).click();
-    await expect(page.locator('#projects article')).toHaveCount(3);
+    await page.getByRole('button', { name: /AI & Vision/i }).click();
+    await expect(page.locator('#projects article[data-cursor-label="CASE STUDY"]')).toHaveCount(3);
     await page.getByRole('button', { name: /Mobile & IoT/i }).click();
-    await expect(page.locator('#projects article')).toHaveCount(3);
+    await expect(page.locator('#projects article[data-cursor-label="CASE STUDY"]')).toHaveCount(4);
     await page.getByRole('button', { name: /All Systems/i }).click();
-    await expect(page.locator('#projects article')).toHaveCount(8);
+    await expect(page.locator('#projects article[data-cursor-label="CASE STUDY"]')).toHaveCount(6);
     await page.getByLabel('Search projects by name or technology').fill('zzzzz');
     await expect(page.locator('#projects')).toContainText('No projects match');
     await page.getByRole('button', { name: 'Reset Filters' }).click();
-    await expect(page.locator('#projects article')).toHaveCount(8);
+    await expect(page.locator('#projects article[data-cursor-label="CASE STUDY"]')).toHaveCount(6);
 
     // GitHub language filters + loading resolution
     await page.locator('#github').scrollIntoViewIfNeeded();

@@ -56,11 +56,17 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] inline-block" />
                 PROJECT {project.number}
               </span>
-              {project.flagship && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--accent-surface)] border border-[var(--border-accent)] text-[var(--accent-ink)] text-[10px] font-mono font-semibold">
-                  <Sparkles className="w-2.5 h-2.5" />
-                  Flagship
+              {project.statusBadge ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[10px] font-mono font-semibold">
+                  {project.statusBadge}
                 </span>
+              ) : (
+                project.flagship && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--accent-surface)] border border-[var(--border-accent)] text-[var(--accent-ink)] text-[10px] font-mono font-semibold">
+                    <Sparkles className="w-2.5 h-2.5" />
+                    Flagship
+                  </span>
+                )
               )}
             </div>
             <span className="text-[11px] text-[var(--text-secondary)] uppercase tracking-wider font-medium font-mono truncate max-w-full">
@@ -77,7 +83,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             </p>
           </div>
 
-          <p className="text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-3 flex-1">
+          <p className="text-base text-[var(--text-secondary)] leading-relaxed line-clamp-3 flex-1">
             {project.description}
           </p>
 

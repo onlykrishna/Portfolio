@@ -34,7 +34,7 @@ export const About: React.FC<AboutProps> = ({ motionLevel }) => {
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
             The Engineer Behind the Products.
           </h2>
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl">
+          <p className="text-base text-[var(--text-secondary)] max-w-2xl">
             Turning complex requirements into resilient, high-performance digital products across mobile, web, and edge AI.
           </p>
         </Reveal>
@@ -140,7 +140,7 @@ export const About: React.FC<AboutProps> = ({ motionLevel }) => {
                 <Sparkles className="w-5 h-5 text-[var(--accent-ink)] shrink-0" />
               </div>
 
-              <div className="space-y-3.5 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+              <div className="space-y-3.5 text-base text-[var(--text-secondary)] leading-relaxed">
                 <p>
                   I'm <strong className="text-[var(--text-primary)]">Krishna Maurya</strong>, a Software Engineer focused on building products that solve practical problems across Flutter mobile engineering, full-stack web architectures, and applied AI.
                 </p>
@@ -149,7 +149,7 @@ export const About: React.FC<AboutProps> = ({ motionLevel }) => {
                 </p>
 
                 {expandedStory && (
-                  <p className="border-l-2 border-[var(--accent)] pl-4 text-[var(--text-primary)] italic text-sm">
+                  <p className="border-l-2 border-[var(--accent)] pl-4 text-[var(--text-primary)] italic text-base">
                     "From on-device AI assistants running quantized GGUF models via llama.cpp and autonomous interview proctoring systems to geospatial social apps (Lollipop, Runmate) and wearable BLE biometric monitoring (LOTEW), my focus is shipping reliable software."
                   </p>
                 )}

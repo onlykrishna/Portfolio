@@ -40,7 +40,7 @@ export const Achievements: React.FC<AchievementsProps> = ({ motionLevel }) => {
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
             Achievements &amp; Certifications.
           </h2>
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl">
+          <p className="text-base text-[var(--text-secondary)] max-w-xl">
             Verified academic excellence, competitive ratings, cloud credentials, and published Google Play software.
           </p>
         </Reveal>
@@ -99,7 +99,7 @@ export const Achievements: React.FC<AchievementsProps> = ({ motionLevel }) => {
                     </div>
                   </div>
 
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  <p className="text-base text-[var(--text-secondary)] leading-relaxed">
                     {item.description}
                   </p>
                 </div>

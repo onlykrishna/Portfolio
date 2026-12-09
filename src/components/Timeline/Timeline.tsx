@@ -126,7 +126,7 @@ export const Timeline: React.FC<TimelineProps> = ({ motionLevel }) => {
                   {visibleResponsibilities.map((resp, i) => (
                     <li
                       key={i}
-                      className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed"
+                      className="flex items-start gap-2.5 text-base text-[var(--text-secondary)] leading-relaxed"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent-ink)] mt-1 shrink-0" />
                       <span>{resp}</span>
