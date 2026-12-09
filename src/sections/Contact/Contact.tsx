@@ -153,12 +153,12 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
         aria-hidden="true"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <Reveal motionLevel={motionLevel} className="space-y-3 mb-12 sm:mb-16 max-w-2xl">
           <span className="font-mono text-xs uppercase tracking-wider text-[var(--accent-ink)] font-semibold flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
-            08 // Initiate Contact
+            05 // Initiate Contact
           </span>
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
             Let&apos;s Build Something Meaningful.
@@ -269,6 +269,7 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 {/* Honeypot anti-spam trap */}
                 <input
+                  id="contact-botcheck"
                   type="text"
                   name="botcheck"
                   value={formData.botcheck}

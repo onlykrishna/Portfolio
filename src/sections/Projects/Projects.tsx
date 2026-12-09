@@ -76,14 +76,14 @@ export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject
         aria-hidden="true"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Section Header */}
         <Reveal motionLevel={motionLevel} className="flex flex-col lg:flex-row lg:items-end justify-between mb-8 sm:mb-10 gap-6">
           <div className="space-y-2">
             <span className="font-mono text-xs uppercase tracking-wider text-[var(--accent-ink)] font-semibold flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
-              03 // Engineering Portfolio
+              01 // Selected Work
             </span>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
               Selected Work.

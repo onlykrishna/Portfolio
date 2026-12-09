@@ -18,12 +18,10 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
 
   const exploreLinks = [
     { label: 'Home', href: '#home' },
-    { label: 'About', href: '#about' },
-    { label: 'Universe', href: '#expertise' },
-    { label: 'Projects', href: '#projects' },
+    { label: 'Work', href: '#projects' },
+    { label: 'How I Build', href: '#how-i-build' },
     { label: 'Experience', href: '#experience' },
-    { label: 'Terminal', href: '#terminal' },
-    { label: 'GitHub', href: '#github' },
+    { label: 'Open Source', href: '#github' },
     { label: 'Contact', href: '#contact' },
   ];
 
@@ -36,7 +34,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
         aria-hidden="true"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 items-start">
           <div className="md:col-span-4 space-y-2">
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text-primary)] tracking-tight">
@@ -88,7 +86,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
       </div>
 
       {/* Middle Row */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 pb-6 sm:pb-8">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 pb-6 sm:pb-8">
         <h3 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--text-primary)]">
           See you around<span className="text-[var(--accent-ink)]">.</span>
         </h3>

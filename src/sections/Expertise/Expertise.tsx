@@ -3,7 +3,7 @@ import { projects } from '../../data/projects';
 import { Project } from '../../types';
 import { MotionLevel } from '../../hooks/useTheme';
 import { Reveal } from '../../components/Motion/MotionPrimitives';
-import { Cpu, Smartphone, Server, Layout, Database, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Cpu, Smartphone, Server, Layout, Database, ArrowUpRight, Sparkles, Code2, ShieldCheck, Layers } from 'lucide-react';
 
 interface ExpertiseProps {
   motionLevel: MotionLevel;
@@ -60,7 +60,7 @@ const TECH_NODES: TechNode[] = [
 ];
 
 export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProject }) => {
-  const [selectedId, setSelectedId] = useState<string>('flutter');
+  const [selectedId, setSelectedId] = useState<string>('openai');
   const [activeGroup, setActiveGroup] = useState<TechNode['group'] | 'all'>('all');
 
   const selectedNode = useMemo(
@@ -115,24 +115,55 @@ export const Expertise: React.FC<ExpertiseProps> = ({ motionLevel, onSelectProje
 
   return (
     <section
-      id="expertise"
+      id="how-i-build"
       className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Header */}
-        <Reveal motionLevel={motionLevel} className="space-y-2 mb-10 sm:mb-14">
+        <Reveal motionLevel={motionLevel} className="space-y-2 mb-8 sm:mb-10">
           <span className="font-mono text-xs uppercase tracking-wider text-[var(--accent-ink)] font-semibold flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
-            02 // Interactive Technology Universe
+            02 // How I Build
           </span>
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
-            Connected Engineering Stack.
+            Engineering Stack &amp; Architecture.
           </h2>
-          <p className="text-base text-[var(--text-secondary)] max-w-2xl">
-            Select any technology node across AI/ML, Mobile, Backend, Data/Infra, and Frontend to inspect verified projects built with it.
+          <p className="text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
+            B.Tech CSE engineer pairing AI/LLM pipelines with production Flutter clients and fast Python/Node.js APIs. Select any node across the five core clusters to inspect verified work.
           </p>
         </Reveal>
+
+        {/* Condensed Engineering Approach Strip */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+          <div className="p-4 sm:p-5 rounded-2xl glass-surface border border-[var(--border-subtle)] space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[var(--accent-ink)]">
+              <Code2 className="w-4 h-4 shrink-0" />
+              <span>AI First, Production Ready</span>
+            </div>
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+              Structured prompts, citation-grounded RAG, voice streaming, and local GGUF inference without cloud lock-in.
+            </p>
+          </div>
+          <div className="p-4 sm:p-5 rounded-2xl glass-surface border border-[var(--border-subtle)] space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[var(--accent-ink)]">
+              <Layers className="w-4 h-4 shrink-0" />
+              <span>Clean Architecture</span>
+            </div>
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+              Strict separation across UI, domain state (BLoC/GetX), and native bindings (Dart FFI, BLE) for maintainability.
+            </p>
+          </div>
+          <div className="p-4 sm:p-5 rounded-2xl glass-surface border border-[var(--border-subtle)] space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[var(--accent-ink)]">
+              <ShieldCheck className="w-4 h-4 shrink-0" />
+              <span>End-to-End Ownership</span>
+            </div>
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+              FastAPI &amp; Node.js microservices, Docker deployments, WebSockets, and published Google Play mobile releases.
+            </p>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 

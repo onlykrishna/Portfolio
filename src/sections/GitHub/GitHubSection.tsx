@@ -118,18 +118,18 @@ export const GitHubSection: React.FC<GitHubSectionProps> = ({ motionLevel }) => 
       id="github"
       className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
 
         <Reveal motionLevel={motionLevel} className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
           <div className="space-y-2">
             <span className="font-mono text-xs uppercase tracking-wider text-[var(--accent-ink)] font-semibold flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
-              07 // Open Source &amp; GitHub Integration
+              04 // Open Source
             </span>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
-              Live Repository Activity.
+              Open Source &amp; GitHub.
             </h2>
-            <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl">
+            <p className="text-base text-[var(--text-secondary)] max-w-2xl">
               Synced from <code className="font-mono text-xs text-[var(--accent-ink)]">api.github.com/users/onlykrishna</code> with 30-minute client caching and rate-limit fallback.
             </p>
           </div>

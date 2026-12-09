@@ -327,6 +327,8 @@ export const PortfolioAssistant: React.FC = () => {
                   className="flex items-end gap-2 p-3 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]"
                 >
                   <textarea
+                    id="assistant-prompt"
+                    name="prompt"
                     ref={textareaRef}
                     rows={1}
                     value={input}

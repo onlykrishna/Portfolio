@@ -56,17 +56,17 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
     const faviconResp = await page.request.get('/favicon.ico');
     expect(faviconResp.status()).toBe(200);
 
-    // Scroll CrowdScene directly to bottom and verify lazy crowd + person-standing assets load 200
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    // Scroll CrowdScene footer into view and verify lazy crowd + person-standing assets load 200
+    await page.locator('footer canvas').first().scrollIntoViewIfNeeded();
     await expect
       .poll(() => requestedUrls.some((u) => u.includes('person-standing.webp')), { timeout: 5000 })
       .toBe(true);
 
-    // Count total interactive controls discovered
+    // Count total interactive controls discovered across initial + scrolled sections
     const interactiveCount = await page.evaluate(
       () => document.querySelectorAll('a[href], button, input, textarea, [role="button"]').length
     );
-    expect(interactiveCount).toBeGreaterThan(40);
+    expect(interactiveCount).toBeGreaterThan(25);
     console.log(`DISCOVERED_INTERACTIVE_CONTROLS=${interactiveCount}`);
 
     expect(consoleErrors).toEqual([]);
@@ -125,11 +125,12 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
       await page.goto('/', { waitUntil: 'load' });
 
       // Check SVG Tech Universe nodes pairwise bounding boxes do not overlap
-      await page.locator('#expertise').scrollIntoViewIfNeeded();
+      await page.locator('#how-i-build').scrollIntoViewIfNeeded();
+      await page.locator('#how-i-build svg[role="img"]').waitFor({ state: 'visible', timeout: 5000 });
       await page.waitForTimeout(300);
 
       const svgOverlaps = await page.evaluate(() => {
-        const svg = document.querySelector('#expertise svg[role="img"]');
+        const svg = document.querySelector('#how-i-build svg[role="img"]');
         if (!svg) return ['SVG not found'];
         const rects = Array.from(svg.querySelectorAll('g[role="button"] rect, g[transform] > rect'));
         const boxes = rects.map((r, idx) => {
@@ -292,28 +293,39 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
 
     // Reload on nested project hash should reopen Runmate cleanly
     await page.reload({ waitUntil: 'load' });
-    await expect(page.getByRole('dialog')).toContainText('Runmate');
+    await expect(page.getByRole('dialog', { name: 'Runmate' })).toContainText('Runmate');
     await page.getByRole('button', { name: 'Next project' }).click();
-    await expect(page.getByRole('dialog')).toContainText('LOTEW');
+    await expect(page.getByRole('dialog', { name: 'LOTEW' })).toContainText('LOTEW');
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'LOTEW' })).toBeHidden();
 
-    // About expandable story + animated counters non-zero check
-    await page.locator('#about').scrollIntoViewIfNeeded();
-    await page.getByRole('button', { name: 'Read engineering focus' }).click();
-    await expect(page.locator('#about')).toContainText('Show less');
-    await page.waitForTimeout(800);
-    await expect(page.locator('#about')).toContainText('1.5+');
-    await expect(page.locator('#about')).toContainText('8.56');
+    // Command Palette folded CLI Terminal (autocomplete, neofetch, clear)
+    await page.getByRole('button', { name: 'Open command palette' }).click();
+    const cmdDialog = page.getByRole('dialog', { name: 'Command palette' });
+    await expect(cmdDialog).toBeVisible();
+    await cmdDialog.getByRole('tab', { name: /CLI Terminal/i }).click();
+    const cliInput = cmdDialog.getByLabel('Terminal CLI input');
+    await cliInput.fill('neo');
+    await cliInput.press('Tab');
+    expect(await cliInput.inputValue()).toBe('neofetch');
+    await cliInput.press('Enter');
+    await expect(cmdDialog).toContainText('krishna@krishnamaurya.tech');
+    await cliInput.fill('clear');
+    await cliInput.press('Enter');
+    await expect(cmdDialog).not.toContainText('krishna@krishnamaurya.tech');
+    await page.keyboard.press('Escape');
+    await expect(cmdDialog).toBeHidden();
 
-    // Technology Universe Inspector interaction
-    await page.locator('#expertise').scrollIntoViewIfNeeded();
+    // How I Build (Technology Stack Inspector + Approach)
+    await page.locator('#how-i-build').scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: 'Select FastAPI technology node' }).waitFor({ state: 'visible', timeout: 5000 });
     await page.getByRole('button', { name: 'Select FastAPI technology node' }).click();
-    await expect(page.locator('#expertise')).toContainText('ACTIVE: FASTAPI');
-    await expect(page.locator('#expertise')).toContainText('AI Launch Path (ALP)');
+    await expect(page.locator('#how-i-build')).toContainText('ACTIVE: FASTAPI');
+    await expect(page.locator('#how-i-build')).toContainText('AI Launch Path (ALP)');
 
     // Projects filter chips + empty state + reset
     await page.locator('#projects').scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: /AI & Vision/i }).waitFor({ state: 'visible', timeout: 5000 });
     await page.getByRole('button', { name: /AI & Vision/i }).click();
     await expect(page.locator('#projects article[data-cursor-label="CASE STUDY"]')).toHaveCount(3);
     await page.getByRole('button', { name: /Mobile & IoT/i }).click();
@@ -334,25 +346,17 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
       await page.locator('#github button', { hasText: 'All' }).first().click();
     }
 
-    // Experience timeline expand toggle
+    // Experience & Education timeline expand toggle + condensed Honors strip
     await page.locator('#experience').scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: /Show .* more responsibilities/i }).first().waitFor({ state: 'visible', timeout: 5000 });
     await page.getByRole('button', { name: /Show .* more responsibilities/i }).first().click();
     await expect(page.locator('#experience')).toContainText('Collapse details');
-
-    // Terminal autocomplete, command execution, and clear
-    await page.locator('#terminal').scrollIntoViewIfNeeded();
-    const termInput = page.getByLabel('Developer terminal command input');
-    await termInput.fill('neo');
-    await termInput.press('Tab');
-    expect(await termInput.inputValue()).toBe('neofetch');
-    await termInput.press('Enter');
-    await expect(page.locator('#terminal')).toContainText('krishna@krishnamaurya.tech');
-    await termInput.fill('clear');
-    await termInput.press('Enter');
-    await expect(page.locator('#terminal')).not.toContainText('whoami');
+    await expect(page.locator('#experience')).toContainText('8.56 CGPA');
+    await expect(page.locator('#experience')).toContainText('Verified Certifications & Highlights');
 
     // Contact form validation + email copy
     await page.locator('#contact').scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: 'Copy Email' }).waitFor({ state: 'visible', timeout: 5000 });
     await page.getByRole('button', { name: 'Copy Email' }).click();
     await expect(page.locator('#contact')).toContainText('Copied!');
     await page.fill('#contact-name', 'Test User');

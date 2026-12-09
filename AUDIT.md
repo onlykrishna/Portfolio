@@ -120,6 +120,13 @@ Measured on `2026-12-09` via Chrome DevTools MCP (`device: "mobile"`, `mode: "na
 
 *(Note: DevTools trace did not emit a separate `LongTasks` insight bucket; main-thread layout, style recalc, and `framer-motion` reflow slices exceeding 50 ms are logged explicitly above.)*
 
+### Root Cause Investigation of 589 ms Forced Reflow (Documented for Phase 3)
+Code inspection & scroll/mount profiling identified four stacked causes behind the baseline `265–589 ms` Forced Reflow + `559 ms` style recalculation:
+1. **`WaveText.tsx` DOM inflation (~1,500–2,000 extra `<span>` nodes):** Wrapping every character of nav/button labels in 4 nested spans inflated total DOM nodes to `3,281`, making initial CSS style resolution inspect `5,784` elements. *(Resolved in Phase 2 by simplifying `WaveText` to a single accessible inline element.)*
+2. **`useActiveSection.ts` synchronous scroll/mount reads:** Executed `document.documentElement.scrollHeight` and `el.offsetTop` on initial mount and every scroll event right alongside Framer Motion setup. *(Resolved in Phase 2 by switching to `IntersectionObserver`.)*
+3. **`useScrollProgress.ts` uncached `scrollHeight` polling:** Read `document.documentElement.scrollHeight` synchronously on every scroll tick. *(Resolved in Phase 2 by caching height inside `ResizeObserver` + `requestAnimationFrame`.)*
+4. **`Timeline.tsx` (`framer-motion` `useScroll`) + eager `whileInView` hydration:** All 9 sections mounted simultaneously on first paint while Framer Motion measured layout boxes across `motion-vendor`. *(Partially mitigated in Phase 2 via `LazySection` `IntersectionObserver` mounting; remaining `useScroll` / `MotionPrimitives` layout reads will be replaced cleanly by GSAP `ScrollTrigger` batching in Phase 3 without CSS `content-visibility` interference.)*
+
 ---
 
 ## 5. Current Bundle Size & Largest Assets

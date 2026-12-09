@@ -3,9 +3,10 @@
 Please provide answers to the items below when convenient. Safe `TODO:` placeholders or fallback states are currently in place where information is missing.
 
 1. **Contact Form Hosted Endpoint (`VITE_CONTACT_FORM_ENDPOINT`)**
-   - *Where used:* [Contact.tsx](file:///Users/aeo/StudioProjects/Personal/Portfolio/src/sections/Contact/Contact.tsx)
-   - *Current behavior:* Uses honeypot anti-spam validation and opens a pre-formatted `mailto:` draft until `VITE_CONTACT_FORM_ENDPOINT` is provided.
-   - *Question:* Would you like to use **Web3Forms** (`https://api.web3forms.com/submit` + public access key) or **Formspree** (`https://formspree.io/f/<id>`)? Paste the endpoint or public form key so direct submissions deliver to your inbox without opening an email client.
+   - *Where used:* [Contact.tsx](file:///Users/aeo/StudioProjects/Personal/Portfolio/src/sections/Contact/Contact.tsx) and [.github/workflows/deploy.yml](file:///Users/aeo/StudioProjects/Personal/Portfolio/.github/workflows/deploy.yml)
+   - *Current behavior:* Uses honeypot anti-spam validation and opens a pre-formatted `mailto:` draft cleanly until `VITE_CONTACT_FORM_ENDPOINT` is configured.
+   - *GitHub Actions CI Setup:* Once you create a Formspree (`https://formspree.io/f/<id>`) or Web3Forms endpoint, add it in your GitHub repository under **Settings → Secrets and variables → Actions → Variables → New repository variable** with name `VITE_CONTACT_FORM_ENDPOINT` so production builds automatically embed the live form endpoint (and `.env.local` for local dev).
+   - *Question:* Would you like to use **Web3Forms** or **Formspree**? Share the public endpoint or add the Actions Variable above so the contact form submits directly without opening an email client.
 
 2. **LOTEW Repository or Case Study Link**
    - *Where used:* [projects.ts](file:///Users/aeo/StudioProjects/Personal/Portfolio/src/data/projects.ts)

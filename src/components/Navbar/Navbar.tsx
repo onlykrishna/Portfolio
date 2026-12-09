@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { WaveText } from '../WaveText/WaveText';
 import { SPRING_EASE } from '../Motion/MotionPrimitives';
+import { requestMountSection } from '../Common/LazySection';
 
 interface NavbarProps {
   activeSection: string;
@@ -38,11 +39,10 @@ interface NavbarProps {
 
 const NAV_LINKS = [
   { id: 'home', label: 'Home' },
-  { id: 'about', label: 'About' },
-  { id: 'expertise', label: 'Universe' },
-  { id: 'projects', label: 'Projects' },
+  { id: 'projects', label: 'Work' },
+  { id: 'how-i-build', label: 'How I Build' },
   { id: 'experience', label: 'Experience' },
-  { id: 'terminal', label: 'Terminal' },
+  { id: 'github', label: 'Open Source' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -99,16 +99,19 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const scrollTo = (id: string) => {
     setIsMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      const offset = 88;
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = element.getBoundingClientRect().top;
-      window.scrollTo({
-        top: id === 'home' ? 0 : elementRect - bodyRect - offset,
-        behavior: 'smooth',
-      });
-    }
+    requestMountSection(id);
+    window.requestAnimationFrame(() => {
+      const element = document.getElementById(id);
+      if (element) {
+        const offset = 88;
+        const bodyRect = document.body.getBoundingClientRect().top;
+        const elementRect = element.getBoundingClientRect().top;
+        window.scrollTo({
+          top: id === 'home' ? 0 : elementRect - bodyRect - offset,
+          behavior: 'smooth',
+        });
+      }
+    });
   };
 
   return (
@@ -128,7 +131,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           isScrolled ? 'py-2.5 sm:py-3' : 'py-4 sm:py-5'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+        <div className="max-w-[1200px] mx-auto px-2.5 sm:px-6 lg:px-8">
           <div
             className={`flex items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-2xl transition-all duration-300 ${
               isScrolled
@@ -143,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 e.preventDefault();
                 scrollTo('home');
               }}
-              className="group flex items-center gap-2 sm:gap-2.5 cursor-pointer select-none min-w-0 shrink"
+              className="group flex items-center gap-2 sm:gap-2.5 cursor-pointer select-none min-w-0 shrink sm:shrink-0"
             >
               <div className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] group-hover:border-[var(--border-accent)] transition-all shadow-sm shrink-0">
                 <span className="font-mono text-[11px] sm:text-xs font-bold text-[var(--accent-ink)]">KM</span>

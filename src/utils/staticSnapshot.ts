@@ -132,76 +132,70 @@ export function generateStaticRootHtml(): string {
   return `
 <div class="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
   <header class="py-4 border-b border-[var(--border-subtle)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
       <a href="#home" class="font-display font-bold text-sm">${escapeHtml(PORTFOLIO_PROFILE.name)} — krishnamaurya.tech</a>
       <nav aria-label="Primary navigation" class="flex flex-wrap gap-4 text-xs font-mono">
-        <a href="#about">About</a>
-        <a href="#expertise">Skills</a>
-        <a href="#projects">Projects</a>
+        <a href="#projects">Work</a>
+        <a href="#how-i-build">How I Build</a>
         <a href="#experience">Experience</a>
+        <a href="#github">Open Source</a>
         <a href="#contact">Contact</a>
         <a href="${escapeHtml(PORTFOLIO_PROFILE.resumeUrl)}">Resume PDF</a>
       </nav>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
+  <main class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
     <section id="home" class="min-h-screen pt-24 sm:pt-28 pb-12 flex items-center">
       <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div class="lg:col-span-7 space-y-5">
           <p class="text-xs font-mono uppercase tracking-widest text-[var(--accent-ink)]">${escapeHtml(PORTFOLIO_PROFILE.title)}</p>
           <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight">${escapeHtml(PORTFOLIO_PROFILE.name)}</h1>
-          <p class="text-base text-[var(--text-secondary)] max-w-2xl">${escapeHtml(PORTFOLIO_PROFILE.summary)}</p>
+          <p class="text-base text-[var(--text-secondary)] max-w-xl">${escapeHtml(PORTFOLIO_PROFILE.summary)}</p>
           <div class="flex flex-wrap gap-3 text-sm font-mono">
-            <a href="#projects" class="px-5 py-3 rounded-2xl bg-[var(--accent)] text-[var(--accent-contrast)] font-bold">Explore My Work</a>
+            <a href="#projects" class="px-5 py-3 rounded-2xl bg-[var(--accent)] text-[var(--accent-contrast)] font-bold">View Work</a>
             <a href="${escapeHtml(PORTFOLIO_PROFILE.resumeUrl)}" class="px-5 py-3 rounded-2xl border border-[var(--border-subtle)]">Download Resume</a>
-            <a href="#contact" class="px-5 py-3 rounded-2xl border border-[var(--border-subtle)]">Contact Me</a>
           </div>
         </div>
         <div class="lg:col-span-5 flex justify-center">
           <div class="w-full max-w-[340px] rounded-3xl p-3 border border-[var(--border-accent)] bg-[var(--bg-card)]">
             <div class="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[var(--bg-secondary)]">
-              <img src="/krishna_portrait.jpg" srcset="/krishna_portrait_sm.jpg 400w, /krishna_portrait.jpg 640w" sizes="(max-width: 640px) 280px, 320px" alt="Krishna Maurya — Software Engineer" width="320" height="400" fetchpriority="high" class="w-full h-full object-cover object-center" />
+              <picture>
+                <source type="image/webp" srcset="/krishna_portrait.webp" />
+                <img src="/krishna_portrait.jpg" alt="Krishna Maurya — AI & Software Engineer" width="320" height="400" fetchpriority="high" class="w-full h-full object-cover object-center" />
+              </picture>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="about" class="space-y-4">
-      <h2 class="text-2xl font-bold">About &amp; Education</h2>
-      <p class="text-sm text-[var(--text-secondary)]">${escapeHtml(PORTFOLIO_PROFILE.summary)}</p>
-      <ul class="list-disc pl-5 text-sm text-[var(--text-secondary)] space-y-1">
-        <li><strong>${escapeHtml(PORTFOLIO_PROFILE.education.degree)}</strong> — ${escapeHtml(PORTFOLIO_PROFILE.education.institution)} (${escapeHtml(PORTFOLIO_PROFILE.education.period)}), ${escapeHtml(PORTFOLIO_PROFILE.education.score)}</li>
-        <li>${escapeHtml(PORTFOLIO_PROFILE.education.secondary)}</li>
-        <li>Location: ${escapeHtml(PORTFOLIO_PROFILE.location)}</li>
-      </ul>
+    <section id="projects" class="space-y-4">
+      <h2 class="text-2xl font-bold">Selected Work (Flagship &amp; Client Systems)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        ${projectsHtml}
+      </div>
     </section>
 
-    <section id="expertise" class="space-y-4">
-      <h2 class="text-2xl font-bold">Technical Skills &amp; Programming Languages</h2>
+    <section id="how-i-build" class="space-y-4">
+      <h2 class="text-2xl font-bold">How I Build &amp; Core Stack</h2>
+      <p class="text-base text-[var(--text-secondary)]">${escapeHtml(PORTFOLIO_PROFILE.summary)}</p>
       <p class="text-sm text-[var(--text-secondary)]">Languages: ${escapeHtml(PORTFOLIO_PROFILE.languages.join(' · '))}</p>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         ${skillsHtml}
       </div>
     </section>
 
-    <section id="projects" class="space-y-4">
-      <h2 class="text-2xl font-bold">Featured Projects (01–08)</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        ${projectsHtml}
-      </div>
-    </section>
-
     <section id="experience" class="space-y-4">
-      <h2 class="text-2xl font-bold">Professional Experience</h2>
+      <h2 class="text-2xl font-bold">Experience, Education &amp; Honors</h2>
       <div class="space-y-4">
         ${experienceHtml}
       </div>
-    </section>
-
-    <section id="achievements" class="space-y-3">
-      <h2 class="text-2xl font-bold">Honors &amp; Certifications</h2>
+      <ul class="list-disc pl-5 text-sm text-[var(--text-secondary)] space-y-1">
+        <li><strong>${escapeHtml(PORTFOLIO_PROFILE.education.degree)}</strong> — ${escapeHtml(PORTFOLIO_PROFILE.education.institution)} (${escapeHtml(PORTFOLIO_PROFILE.education.period)}), ${escapeHtml(PORTFOLIO_PROFILE.education.score)}</li>
+        <li>${escapeHtml(PORTFOLIO_PROFILE.education.secondary)}</li>
+        <li>Location: ${escapeHtml(PORTFOLIO_PROFILE.location)}</li>
+      </ul>
       <ul class="list-disc pl-5 text-sm text-[var(--text-secondary)] space-y-1.5">
         ${achievementsHtml}
       </ul>

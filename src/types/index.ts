@@ -5,6 +5,8 @@ export interface Project {
   category: string;
   tagline: string;
   description: string;
+  role?: string;
+  outcome?: string;
   flagship: boolean;
   tier?: 'flagship' | 'client';
   statusBadge?: string;

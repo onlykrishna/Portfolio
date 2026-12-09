@@ -5,28 +5,14 @@ interface WaveTextProps {
   className?: string;
 }
 
+/**
+ * Lightweight accessible hover label replacing per-character DOM span nesting
+ * to keep initial DOM node count low and avoid screen-reader text duplication.
+ */
 export const WaveText: React.FC<WaveTextProps> = ({ text, className = '' }) => {
   return (
-    <span className={`wave-text ${className}`}>
-      <span className="sr-only">{text}</span>
-      <span className="wave-words" aria-hidden="true">
-        {text.split('').map((char, index) => (
-          <span
-            key={index}
-            className="wave-window"
-            style={{ '--i': index } as React.CSSProperties}
-          >
-            <span className="wave-glyph">
-              <span className="wave-glyph-front">
-                {char === ' ' ? '\u00A0' : char}
-              </span>
-              <span className="wave-glyph-back">
-                {char === ' ' ? '\u00A0' : char}
-              </span>
-            </span>
-          </span>
-        ))}
-      </span>
+    <span className={`inline-flex items-center transition-transform duration-200 ${className}`}>
+      {text}
     </span>
   );
 };

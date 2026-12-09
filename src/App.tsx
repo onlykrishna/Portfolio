@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { Suspense, lazy, useEffect, useState, useCallback } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { useActiveSection } from './hooks/useActiveSection';
 import { useTheme } from './hooks/useTheme';
@@ -6,31 +6,36 @@ import { projects } from './data/projects';
 import { Project } from './types';
 import { CustomCursor } from './components/CustomCursor/CustomCursor';
 import { Navbar } from './components/Navbar/Navbar';
-import { CommandPalette } from './components/CommandPalette/CommandPalette';
+import { PaletteMode } from './components/CommandPalette/CommandPalette';
+import { LazySection, requestMountSection } from './components/Common/LazySection';
 import { Hero } from './sections/Hero/Hero';
-import { About } from './sections/About/About';
-import { Expertise } from './sections/Expertise/Expertise';
 import { Projects } from './sections/Projects/Projects';
+import { Expertise } from './sections/Expertise/Expertise';
 import { Experience } from './sections/Experience/Experience';
-import { Achievements } from './sections/Achievements/Achievements';
-import { DeveloperTerminal } from './sections/Terminal/DeveloperTerminal';
 import { GitHubSection } from './sections/GitHub/GitHubSection';
 import { Contact } from './sections/Contact/Contact';
 import { Footer } from './components/Footer/Footer';
 import { ProjectModal } from './components/ProjectModal/ProjectModal';
 import { PortfolioAssistant } from './components/PortfolioAssistant/PortfolioAssistant';
 
+const CommandPalette = lazy(() =>
+  import('./components/CommandPalette/CommandPalette').then((m) => ({ default: m.CommandPalette }))
+);
+
 const SECTION_IDS = [
   'home',
-  'about',
-  'expertise',
   'projects',
+  'how-i-build',
   'experience',
-  'achievements',
-  'terminal',
   'github',
   'contact',
 ];
+
+const SECTION_ALIASES: Record<string, string> = {
+  about: 'how-i-build',
+  expertise: 'how-i-build',
+  achievements: 'experience',
+};
 
 export const App: React.FC = () => {
   const activeSection = useActiveSection(SECTION_IDS, 110);
@@ -46,6 +51,12 @@ export const App: React.FC = () => {
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [paletteMode, setPaletteMode] = useState<PaletteMode>('search');
+
+  const openPalette = useCallback((mode: PaletteMode = 'search') => {
+    setPaletteMode(mode);
+    setIsPaletteOpen(true);
+  }, []);
 
   // Mouse spotlight CSS coordinates
   useEffect(() => {
@@ -62,6 +73,7 @@ export const App: React.FC = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setPaletteMode('search');
         setIsPaletteOpen((prev) => !prev);
       }
     };
@@ -69,22 +81,26 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Support shareable #project/<id> URLs
+  // Support shareable #project/<id> URLs & section aliases
   useEffect(() => {
     const syncFromHash = () => {
       const hash = window.location.hash;
       if (hash.startsWith('#project/')) {
+        requestMountSection('projects');
         const id = hash.replace('#project/', '');
         const match = projects.find((p) => p.id === id);
         if (match) setSelectedProject(match);
+      } else if (hash === '#terminal') {
+        openPalette('terminal');
       }
     };
     syncFromHash();
     window.addEventListener('hashchange', syncFromHash);
     return () => window.removeEventListener('hashchange', syncFromHash);
-  }, []);
+  }, [openPalette]);
 
   const handleSelectProject = useCallback((project: Project) => {
+    requestMountSection('projects');
     setSelectedProject(project);
     window.history.replaceState(null, '', `#project/${project.id}`);
   }, []);
@@ -110,18 +126,29 @@ export const App: React.FC = () => {
     [selectedProject, handleSelectProject]
   );
 
-  const scrollToSection = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const offset = 88;
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = el.getBoundingClientRect().top;
-      window.scrollTo({
-        top: id === 'home' ? 0 : elementRect - bodyRect - offset,
-        behavior: 'smooth',
+  const scrollToSection = useCallback(
+    (rawId: string) => {
+      if (rawId === 'terminal') {
+        openPalette('terminal');
+        return;
+      }
+      const targetId = SECTION_ALIASES[rawId] || rawId;
+      requestMountSection(targetId);
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          const offset = 88;
+          const bodyRect = document.body.getBoundingClientRect().top;
+          const elementRect = el.getBoundingClientRect().top;
+          window.scrollTo({
+            top: targetId === 'home' ? 0 : elementRect - bodyRect - offset,
+            behavior: 'smooth',
+          });
+        }
       });
-    }
-  }, []);
+    },
+    [openPalette]
+  );
 
   return (
     <MotionConfig reducedMotion={motionLevel === 'minimal' ? 'always' : 'user'}>
@@ -149,35 +176,52 @@ export const App: React.FC = () => {
           onSetAccent={setAccent}
           motionLevel={motionLevel}
           onSetMotionLevel={setMotionLevel}
-          onOpenCommandPalette={() => setIsPaletteOpen(true)}
+          onOpenCommandPalette={() => openPalette('search')}
         />
 
-        {/* Command Palette (Ctrl+K / Cmd+K) */}
-        <CommandPalette
-          isOpen={isPaletteOpen}
-          onClose={() => setIsPaletteOpen(false)}
-          onSelectProject={handleSelectProject}
-          onNavigate={scrollToSection}
-          onSetThemeMode={setThemeMode}
-          onSetAccent={setAccent}
-        />
+        {/* Lazy Command Palette + CLI Terminal (Ctrl+K / Cmd+K) */}
+        {isPaletteOpen && (
+          <Suspense fallback={null}>
+            <CommandPalette
+              isOpen={isPaletteOpen}
+              initialMode={paletteMode}
+              onClose={() => setIsPaletteOpen(false)}
+              onSelectProject={handleSelectProject}
+              onNavigate={scrollToSection}
+              onSetThemeMode={setThemeMode}
+              onSetAccent={setAccent}
+            />
+          </Suspense>
+        )}
 
-        {/* Main Sections */}
+        {/* Main Sections (Strict Phase 2 Ordering + Lazy Mounted Below Fold) */}
         <main className="relative z-10">
-          <Hero theme={theme} accent={accent} motionLevel={motionLevel} />
-          <About motionLevel={motionLevel} />
-          <Expertise motionLevel={motionLevel} onSelectProject={handleSelectProject} />
-          <Projects motionLevel={motionLevel} onSelectProject={handleSelectProject} />
-          <Experience motionLevel={motionLevel} />
-          <Achievements motionLevel={motionLevel} />
-          <DeveloperTerminal
+          <Hero
+            theme={theme}
+            accent={accent}
             motionLevel={motionLevel}
-            onNavigate={scrollToSection}
-            onSelectProject={handleSelectProject}
-            onSetThemeMode={setThemeMode}
+            onOpenTerminal={() => openPalette('terminal')}
           />
-          <GitHubSection motionLevel={motionLevel} />
-          <Contact motionLevel={motionLevel} />
+
+          <LazySection id="projects" minHeight="780px">
+            <Projects motionLevel={motionLevel} onSelectProject={handleSelectProject} />
+          </LazySection>
+
+          <LazySection id="how-i-build" aliasIds={['about', 'expertise']} minHeight="680px">
+            <Expertise motionLevel={motionLevel} onSelectProject={handleSelectProject} />
+          </LazySection>
+
+          <LazySection id="experience" aliasIds={['achievements']} minHeight="720px">
+            <Experience motionLevel={motionLevel} />
+          </LazySection>
+
+          <LazySection id="github" minHeight="560px">
+            <GitHubSection motionLevel={motionLevel} />
+          </LazySection>
+
+          <LazySection id="contact" minHeight="560px">
+            <Contact motionLevel={motionLevel} />
+          </LazySection>
         </main>
 
         <Footer theme={theme} />
@@ -189,7 +233,7 @@ export const App: React.FC = () => {
           onNavigateProject={handleNavigateProject}
         />
 
-        {/* Optional Grounded AI Portfolio Assistant */}
+        {/* Grounded AI Portfolio Assistant */}
         <PortfolioAssistant />
       </div>
     </MotionConfig>
