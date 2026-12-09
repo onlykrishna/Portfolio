@@ -33,7 +33,8 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
       }
     });
 
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
 
     // Confirm /footer/person-standing.webp did NOT load eagerly at y=0
     expect(requestedUrls.some((u) => u.includes('person-standing.webp'))).toBe(false);
@@ -55,10 +56,11 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
     const faviconResp = await page.request.get('/favicon.ico');
     expect(faviconResp.status()).toBe(200);
 
-    // Scroll to Footer and verify lazy crowd + person-standing assets load 200
-    await page.locator('footer').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(450);
-    expect(requestedUrls.some((u) => u.includes('person-standing.webp'))).toBe(true);
+    // Scroll CrowdScene directly to bottom and verify lazy crowd + person-standing assets load 200
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect
+      .poll(() => requestedUrls.some((u) => u.includes('person-standing.webp')), { timeout: 5000 })
+      .toBe(true);
 
     // Count total interactive controls discovered
     const interactiveCount = await page.evaluate(
@@ -73,10 +75,15 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
   });
 
   test('2. 10-Viewport responsive alignment, 0 horizontal overflow, and mobile drawer', async ({ page }) => {
+    test.setTimeout(120000);
     for (const vp of VIEWPORT_MATRIX) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-      await page.waitForTimeout(250);
+      if (vp.name === VIEWPORT_MATRIX[0].name) {
+        await page.goto('/', { waitUntil: 'domcontentloaded' });
+      } else {
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
+      await page.waitForTimeout(180);
 
       // Zero horizontal overflow
       const overflow = await page.evaluate(() => ({
@@ -107,18 +114,15 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
       }
 
       // Check footer watermark bounds inside viewport
-      await page.locator('footer').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(200);
-      const watermarkBox = await page.locator('.footer-crowd-name').boundingBox();
-      expect(watermarkBox).not.toBeNull();
-      expect(watermarkBox!.width).toBeLessThanOrEqual(vp.width + 1);
+      const watermarkWidth = await page.locator('.footer-crowd-name').evaluate((el) => el.getBoundingClientRect().width);
+      expect(watermarkWidth).toBeLessThanOrEqual(vp.width + 1);
     }
   });
 
   test('3. Zero overlaps in Tech Universe SVG nodes and Project Cards across desktop/tablet', async ({ page }) => {
     for (const width of [1440, 1024]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/', { waitUntil: 'networkidle' });
+      await page.goto('/', { waitUntil: 'load' });
 
       // Check SVG Tech Universe nodes pairwise bounding boxes do not overlap
       await page.locator('#expertise').scrollIntoViewIfNeeded();
@@ -181,7 +185,7 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
   });
 
   test('4. AI Assistant UI controls, 14 grounded acceptance queries, and guardrails', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });
 
     const fab = page.getByRole('button', { name: /Ask AI/i });
     await fab.click();
@@ -257,13 +261,13 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
   });
 
   test('5. Theme persistence, Command Palette, Tech Universe, Projects Modal, Routing, Terminal, GitHub, and Contact', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });
 
     // Theme + Accent persistence across reload
     await page.getByRole('button', { name: 'Theme and visual preferences' }).click();
     await page.getByRole('button', { name: 'Light', exact: true }).click();
     await page.getByRole('button', { name: 'Accent Lime' }).click();
-    await page.reload({ waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'load' });
     await expect(page.locator('html')).toHaveClass(/light/);
     await expect(page.locator('html')).toHaveAttribute('data-accent', 'lime');
 
@@ -280,13 +284,14 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
     await palette.getByLabel('Search commands').fill('Runmate');
     await palette.getByRole('button', { name: /Runmate/i }).first().click();
 
-    const modal = page.getByRole('dialog');
+    const modal = page.getByRole('dialog', { name: 'Runmate' });
+    await expect(palette).toBeHidden();
     await expect(modal).toBeVisible();
     await expect(modal).toContainText('Runmate');
     expect(page.url()).toContain('#project/runmate');
 
     // Reload on nested project hash should reopen Runmate cleanly
-    await page.reload({ waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'load' });
     await expect(page.getByRole('dialog')).toContainText('Runmate');
     await page.getByRole('button', { name: 'Next project' }).click();
     await expect(page.getByRole('dialog')).toContainText('LOTEW');

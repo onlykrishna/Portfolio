@@ -42,12 +42,36 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
   const handleCopyEmail = async () => {
     const emailAddress = getContactEmail();
     try {
-      await navigator.clipboard.writeText(emailAddress);
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2500);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(emailAddress);
+        setCopiedEmail(true);
+        setTimeout(() => setCopiedEmail(false), 2500);
+        return;
+      }
     } catch {
-      setStatusMessage(`Direct email copied fallback: ${emailAddress}`);
+      // Fallback below for restricted clipboard permissions / non-HTTPS contexts
     }
+
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = emailAddress;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      if (copied) {
+        setCopiedEmail(true);
+        setTimeout(() => setCopiedEmail(false), 2500);
+        return;
+      }
+    } catch {
+      // Fall through to status message
+    }
+
+    setStatusMessage(`Direct email copied fallback: ${emailAddress}`);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -242,7 +266,7 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
                 <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 {/* Honeypot anti-spam trap */}
                 <input
                   type="text"

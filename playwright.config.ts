@@ -8,11 +8,7 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: 'http://127.0.0.1:4176',
-    channel: 'chrome',
-    headless: false,
-    launchOptions: {
-      args: ['--window-position=-2400,-2400'],
-    },
+    headless: true,
     viewport: { width: 1440, height: 900 },
     actionTimeout: 10000,
   },
