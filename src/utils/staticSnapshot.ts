@@ -201,6 +201,18 @@ export function generateStaticRootHtml(): string {
       </ul>
     </section>
 
+    <section id="github" class="space-y-3">
+      <h2 class="text-2xl font-bold">Open Source &amp; GitHub (@onlykrishna)</h2>
+      <ul class="list-disc pl-5 text-sm text-[var(--text-secondary)] space-y-1.5">
+        ${PORTFOLIO_PROFILE.featuredGithubRepos
+          .map(
+            (repo) =>
+              `<li><a href="${escapeHtml(repo.url)}">${escapeHtml(repo.name)}</a> — ${escapeHtml(repo.summary)}</li>`
+          )
+          .join('\n')}
+      </ul>
+    </section>
+
     <section id="contact" class="space-y-3">
       <h2 class="text-2xl font-bold">Contact &amp; Links</h2>
       <ul class="space-y-1 text-sm font-mono">

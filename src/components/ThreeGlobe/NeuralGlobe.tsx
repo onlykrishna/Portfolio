@@ -4,6 +4,7 @@ import { AccentColor, ResolvedTheme } from '../../hooks/useTheme';
 interface NeuralGlobeProps {
   theme: ResolvedTheme;
   accent: AccentColor;
+  staticOnly?: boolean;
 }
 
 interface Vec3 {
@@ -103,7 +104,11 @@ function rotatePoint(p: Vec3, ax: number, ay: number, az: number): Vec3 {
   };
 }
 
-export const NeuralGlobe: React.FC<NeuralGlobeProps> = ({ theme, accent }) => {
+export const NeuralGlobe: React.FC<NeuralGlobeProps> = ({
+  theme,
+  accent,
+  staticOnly = false,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -138,12 +143,12 @@ export const NeuralGlobe: React.FC<NeuralGlobeProps> = ({ theme, accent }) => {
     const primaryHex = styles.getPropertyValue('--accent').trim() || '#22D3EE';
     const secondaryHex = styles.getPropertyValue('--accent-2').trim() || '#3B82F6';
 
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let width = container.clientWidth || 400;
     let height = container.clientHeight || 400;
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = container.clientWidth || 400;
       height = container.clientHeight || 400;
       canvas.width = width * dpr;
@@ -154,10 +159,13 @@ export const NeuralGlobe: React.FC<NeuralGlobeProps> = ({ theme, accent }) => {
 
     const mouse = { x: 0, y: 0 };
     const onMouseMove = (e: MouseEvent) => {
+      if (staticOnly) return;
       mouse.x = (e.clientX / window.innerWidth - 0.5) * 0.45;
       mouse.y = (e.clientY / window.innerHeight - 0.5) * 0.45;
     };
-    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    if (!staticOnly) {
+      window.addEventListener('mousemove', onMouseMove, { passive: true });
+    }
     window.addEventListener('resize', resize);
 
     let rotY = 0.4;
@@ -238,6 +246,13 @@ export const NeuralGlobe: React.FC<NeuralGlobeProps> = ({ theme, accent }) => {
       ctx.globalAlpha = 1;
     };
 
+    if (staticOnly) {
+      draw();
+      return () => {
+        window.removeEventListener('resize', resize);
+      };
+    }
+
     const tick = () => {
       if (!isVisible) {
         rafId = 0;
@@ -272,7 +287,7 @@ export const NeuralGlobe: React.FC<NeuralGlobeProps> = ({ theme, accent }) => {
       window.removeEventListener('resize', resize);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [theme, accent]);
+  }, [theme, accent, staticOnly]);
 
   return (
     <div

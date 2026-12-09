@@ -3,8 +3,10 @@ import React, { useEffect, useRef, useState } from 'react';
 interface LazySectionProps {
   id: string;
   minHeight?: string;
+  minHeightClass?: string;
   children: React.ReactNode;
   aliasIds?: string[];
+  onMount?: (id: string) => void;
 }
 
 export function requestMountSection(id: string) {
@@ -14,14 +16,16 @@ export function requestMountSection(id: string) {
 /**
  * Defers mounting of heavy below-the-fold React subtrees until the placeholder
  * approaches the viewport (or is explicitly jumped to via nav/hash/Cmd+K),
- * keeping initial DOM size well under ~1,200 nodes while preserving Phase 3
- * ScrollTrigger compatibility (intentionally avoids CSS content-visibility).
+ * reserving matched mobile/desktop min-heights to prevent layout shifts and
+ * signaling ScrollTrigger.refresh() after layout paint.
  */
 export const LazySection: React.FC<LazySectionProps> = ({
   id,
   minHeight = '420px',
+  minHeightClass = '',
   children,
   aliasIds = [],
+  onMount,
 }) => {
   const [shouldMount, setShouldMount] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
@@ -32,7 +36,13 @@ export const LazySection: React.FC<LazySectionProps> = ({
   const anchorRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (shouldMount) return;
+    if (shouldMount) {
+      const raf = window.requestAnimationFrame(() => {
+        window.dispatchEvent(new CustomEvent('km:section-mounted', { detail: { id } }));
+        onMount?.(id);
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
 
     const handleForceMount = (e: Event) => {
       const targetId = (e as CustomEvent<{ id?: string }>).detail?.id;
@@ -76,7 +86,7 @@ export const LazySection: React.FC<LazySectionProps> = ({
       window.removeEventListener('km:mount-section', handleForceMount);
       window.removeEventListener('hashchange', handleHashChange);
     };
-  }, [shouldMount, id, aliasIds]);
+  }, [shouldMount, id, aliasIds, onMount]);
 
   if (shouldMount) {
     return <>{children}</>;
@@ -86,8 +96,8 @@ export const LazySection: React.FC<LazySectionProps> = ({
     <div
       id={id}
       ref={anchorRef}
-      style={{ minHeight }}
-      className="w-full"
+      style={minHeightClass ? undefined : { minHeight }}
+      className={`w-full ${minHeightClass}`}
       aria-busy="true"
     />
   );

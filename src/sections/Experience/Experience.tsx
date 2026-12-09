@@ -1,6 +1,6 @@
 import React from 'react';
 import { Timeline } from '../../components/Timeline/Timeline';
-import { Award, GraduationCap, ExternalLink } from 'lucide-react';
+import { Award, GraduationCap, ExternalLink, MapPin } from 'lucide-react';
 import { MotionLevel } from '../../hooks/useTheme';
 import { Reveal } from '../../components/Motion/MotionPrimitives';
 import { achievements } from '../../data/achievements';
@@ -39,6 +39,28 @@ export const Experience: React.FC<ExperienceProps> = ({ motionLevel }) => {
               <span className="text-[var(--text-primary)] font-semibold">Current Designation:</span>
               <span className="text-[var(--accent-ink)] block">Associate Software Engineer</span>
             </div>
+          </div>
+        </Reveal>
+
+        {/* Concise Engineer Bio, Location & Availability */}
+        <Reveal motionLevel={motionLevel} className="mb-10 p-5 sm:p-6 rounded-2xl glass-surface border border-[var(--border-subtle)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5 max-w-2xl">
+            <h3 className="text-xs font-mono uppercase tracking-wider text-[var(--accent-ink)] font-semibold">
+              Engineer Profile &amp; Availability
+            </h3>
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+              B.Tech CSE engineer specializing in <strong className="text-[var(--text-primary)]">LLM / RAG pipelines</strong>, cross-platform <strong className="text-[var(--text-primary)]">Flutter</strong> apps, and <strong className="text-[var(--text-primary)]">FastAPI / Node.js</strong> systems. Open to impactful Software Engineering, AI, and Mobile roles.
+            </p>
+          </div>
+          <div className="flex flex-col gap-1.5 text-xs font-mono text-[var(--text-secondary)] shrink-0">
+            <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)] font-semibold">
+              <MapPin className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
+              {PORTFOLIO_PROFILE.location}
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              Open to Opportunities
+            </span>
           </div>
         </Reveal>
 

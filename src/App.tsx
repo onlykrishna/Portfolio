@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState, useCallback } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState, useCallback } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { useActiveSection } from './hooks/useActiveSection';
 import { useTheme } from './hooks/useTheme';
@@ -37,6 +37,8 @@ const SECTION_ALIASES: Record<string, string> = {
   achievements: 'experience',
 };
 
+type SmoothScrollModule = typeof import('./utils/smoothScroll');
+
 export const App: React.FC = () => {
   const activeSection = useActiveSection(SECTION_IDS, 110);
   const {
@@ -52,11 +54,47 @@ export const App: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [paletteMode, setPaletteMode] = useState<PaletteMode>('search');
+  const smoothScrollRef = useRef<SmoothScrollModule | null>(null);
 
   const openPalette = useCallback((mode: PaletteMode = 'search') => {
     setPaletteMode(mode);
     setIsPaletteOpen(true);
   }, []);
+
+  // Lazy-load Lenis + GSAP ScrollTrigger after first paint cleanly
+  useEffect(() => {
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    const prefersReduced =
+      motionLevel === 'minimal' ||
+      (typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    const raf = window.requestAnimationFrame(() => {
+      import('./utils/smoothScroll').then((mod) => {
+        if (cancelled) return;
+        smoothScrollRef.current = mod;
+        cleanup = mod.initSmoothScroll(prefersReduced);
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf);
+      cleanup?.();
+    };
+  }, [motionLevel]);
+
+  // Lock Lenis smooth scroll whenever ProjectModal or CommandPalette is open
+  useEffect(() => {
+    const api = smoothScrollRef.current;
+    if (!api) return;
+    if (selectedProject !== null || isPaletteOpen) {
+      api.pauseSmoothScroll();
+    } else {
+      api.resumeSmoothScroll();
+    }
+  }, [selectedProject, isPaletteOpen]);
 
   // Mouse spotlight CSS coordinates
   useEffect(() => {
@@ -81,10 +119,37 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Support shareable #project/<id> URLs & section aliases
+  const scrollToSection = useCallback(
+    (rawId: string) => {
+      if (rawId === 'terminal') {
+        openPalette('terminal');
+        return;
+      }
+      const targetId = SECTION_ALIASES[rawId] || rawId;
+      requestMountSection(targetId);
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          const offset = 88;
+          const bodyRect = document.body.getBoundingClientRect().top;
+          const elementRect = el.getBoundingClientRect().top;
+          const top = targetId === 'home' ? 0 : elementRect - bodyRect - offset;
+          if (smoothScrollRef.current) {
+            smoothScrollRef.current.scrollToY(top);
+          } else {
+            window.scrollTo({ top, behavior: 'smooth' });
+          }
+        }
+      });
+    },
+    [openPalette]
+  );
+
+  // Support shareable #project/<id> URLs & section hash anchors
   useEffect(() => {
     const syncFromHash = () => {
       const hash = window.location.hash;
+      if (!hash) return;
       if (hash.startsWith('#project/')) {
         requestMountSection('projects');
         const id = hash.replace('#project/', '');
@@ -92,12 +157,18 @@ export const App: React.FC = () => {
         if (match) setSelectedProject(match);
       } else if (hash === '#terminal') {
         openPalette('terminal');
+      } else {
+        const rawSection = hash.replace('#', '');
+        const targetId = SECTION_ALIASES[rawSection] || rawSection;
+        if (SECTION_IDS.includes(targetId)) {
+          scrollToSection(targetId);
+        }
       }
     };
     syncFromHash();
     window.addEventListener('hashchange', syncFromHash);
     return () => window.removeEventListener('hashchange', syncFromHash);
-  }, [openPalette]);
+  }, [openPalette, scrollToSection]);
 
   const handleSelectProject = useCallback((project: Project) => {
     requestMountSection('projects');
@@ -124,30 +195,6 @@ export const App: React.FC = () => {
       handleSelectProject(projects[nextIdx]);
     },
     [selectedProject, handleSelectProject]
-  );
-
-  const scrollToSection = useCallback(
-    (rawId: string) => {
-      if (rawId === 'terminal') {
-        openPalette('terminal');
-        return;
-      }
-      const targetId = SECTION_ALIASES[rawId] || rawId;
-      requestMountSection(targetId);
-      window.requestAnimationFrame(() => {
-        const el = document.getElementById(targetId);
-        if (el) {
-          const offset = 88;
-          const bodyRect = document.body.getBoundingClientRect().top;
-          const elementRect = el.getBoundingClientRect().top;
-          window.scrollTo({
-            top: targetId === 'home' ? 0 : elementRect - bodyRect - offset,
-            behavior: 'smooth',
-          });
-        }
-      });
-    },
-    [openPalette]
   );
 
   return (
@@ -177,6 +224,7 @@ export const App: React.FC = () => {
           motionLevel={motionLevel}
           onSetMotionLevel={setMotionLevel}
           onOpenCommandPalette={() => openPalette('search')}
+          onNavigate={scrollToSection}
         />
 
         {/* Lazy Command Palette + CLI Terminal (Ctrl+K / Cmd+K) */}
@@ -194,32 +242,50 @@ export const App: React.FC = () => {
           </Suspense>
         )}
 
-        {/* Main Sections (Strict Phase 2 Ordering + Lazy Mounted Below Fold) */}
+        {/* Main Sections (Reserved Responsive Heights + Lazy Mounted Below Fold) */}
         <main className="relative z-10">
           <Hero
             theme={theme}
             accent={accent}
             motionLevel={motionLevel}
             onOpenTerminal={() => openPalette('terminal')}
+            onNavigate={scrollToSection}
           />
 
-          <LazySection id="projects" minHeight="780px">
+          <LazySection
+            id="projects"
+            minHeightClass="min-h-[5272px] md:min-h-[3400px] lg:min-h-[2844px]"
+          >
             <Projects motionLevel={motionLevel} onSelectProject={handleSelectProject} />
           </LazySection>
 
-          <LazySection id="how-i-build" aliasIds={['about', 'expertise']} minHeight="680px">
+          <LazySection
+            id="how-i-build"
+            aliasIds={['about', 'expertise']}
+            minHeightClass="min-h-[1836px] md:min-h-[1300px] lg:min-h-[1110px]"
+          >
             <Expertise motionLevel={motionLevel} onSelectProject={handleSelectProject} />
           </LazySection>
 
-          <LazySection id="experience" aliasIds={['achievements']} minHeight="720px">
+          <LazySection
+            id="experience"
+            aliasIds={['achievements']}
+            minHeightClass="min-h-[5153px] md:min-h-[3400px] lg:min-h-[2764px]"
+          >
             <Experience motionLevel={motionLevel} />
           </LazySection>
 
-          <LazySection id="github" minHeight="560px">
+          <LazySection
+            id="github"
+            minHeightClass="min-h-[1929px] md:min-h-[1200px] lg:min-h-[955px]"
+          >
             <GitHubSection motionLevel={motionLevel} />
           </LazySection>
 
-          <LazySection id="contact" minHeight="560px">
+          <LazySection
+            id="contact"
+            minHeightClass="min-h-[1590px] md:min-h-[1150px] lg:min-h-[1002px]"
+          >
             <Contact motionLevel={motionLevel} />
           </LazySection>
         </main>

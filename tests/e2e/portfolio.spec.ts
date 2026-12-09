@@ -46,9 +46,10 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
     const imgNaturalWidth = await heroImg.evaluate((el: HTMLImageElement) => el.naturalWidth);
     expect(imgNaturalWidth).toBeGreaterThan(0);
 
-    // Check NeuralGlobe & HeroCanvas present on desktop
-    const heroCanvasCount = await page.locator('#home canvas').count();
-    expect(heroCanvasCount).toBeGreaterThanOrEqual(2);
+    // Check single active scene canvas renders after first paint (never 2 scenes at once)
+    await expect
+      .poll(() => page.locator('#home canvas').count(), { timeout: 6000 })
+      .toBe(1);
 
     // Verify Resume PDF returns 200 and favicon.ico returns 200
     const resumeResp = await page.request.get('/Krishna_Maurya_Resume.pdf');
@@ -66,7 +67,7 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
     const interactiveCount = await page.evaluate(
       () => document.querySelectorAll('a[href], button, input, textarea, [role="button"]').length
     );
-    expect(interactiveCount).toBeGreaterThan(25);
+    expect(interactiveCount).toBeGreaterThan(40);
     console.log(`DISCOVERED_INTERACTIVE_CONTROLS=${interactiveCount}`);
 
     expect(consoleErrors).toEqual([]);

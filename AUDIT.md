@@ -120,6 +120,25 @@ Measured on `2026-12-09` via Chrome DevTools MCP (`device: "mobile"`, `mode: "na
 
 *(Note: DevTools trace did not emit a separate `LongTasks` insight bucket; main-thread layout, style recalc, and `framer-motion` reflow slices exceeding 50 ms are logged explicitly above.)*
 
+### Comparable Local `vite preview` Baseline (`390×844` Mobile): `main` vs `feat/3d-portfolio` (Phase 2)
+Because live CDN/server TTFB varies across runs, both `main` (`2ec893f`) and `feat/3d-portfolio` Phase 2 (`b2e4b5b`) were benchmarked under identical local `npx vite preview` + Chrome DevTools conditions (`390×844`, `deviceScaleFactor: 3`, `ignoreCache: true`, `reload: true`):
+
+| Metric (`390×844` Mobile) | `main` (`2ec893f`, Unthrottled) | Phase 2 (`b2e4b5b`, Unthrottled) | `main` (`2ec893f`, `4x CPU / Slow 4G`) | Phase 2 (`b2e4b5b`, `4x CPU / Slow 4G`) |
+|---|---:|---:|---:|---:|
+| **LCP** | `249 ms` (`krishna_portrait.jpg`) | **`141 ms`** (`krishna_portrait.webp`) | `3,719 ms` (`krishna_portrait.jpg`) | **`1,644 ms`** (`krishna_portrait.webp`) |
+| **CLS** | `0.00` | `0.00` | `0.00` | `0.00` |
+| **Forced Reflow** | `37 ms` | `0 ms` (none flagged) | `206 ms` (`motion-vendor`) | **`52 ms`** (`motion-vendor`) |
+| **Large Layout / Style Recalc** | `400 ms` (`4,335` nodes) | None flagged | `96+119 ms` layout / `86 ms` style (`5,784` els) | `92 ms` layout (`363` nodes) |
+| **Initial DOM Elements** | `3,286` (depth `18`) | **`293`** (depth `14`) | `3,286` (depth `18`) | **`293`** (depth `14`) |
+| **Lighthouse A11y / BP / SEO** | — | — | `100 / 96 / 100` | **`100 / 100 / 100`** |
+
+*(Main's Best Practices `96` stemmed from eager `api.github.com` 403 console errors on initial page load; `LazySection` deferred off-screen sections cleanly in Phase 2.)*
+
+### Phase 3a Measurement (`390×844` Mobile, Post-Install R3F + GSAP + Lenis)
+- **Unthrottled (`1x CPU`)**: LCP **`175 ms`** (`krishna_portrait.webp`), CLS **`0.00`**, `0` ForcedReflow flags.
+- **Throttled (`4x CPU / Slow 4G`)**: LCP **`1,700 ms`** (`krishna_portrait.webp`), CLS **`0.00`**, DOM **`296`** elements, ForcedReflow **`80 ms`** (`motion-vendor-C66aMWIi.js` — `motion-vendor` removal scoped to **3c**).
+- **Bundle Budgets**: Initial JS gzip **`160.68 kB`** (`-0.11 kB` vs Phase 2 `160.79 kB` — `<= +40 kB` target met); lazy `HeroScene3D` R3F chunk **`239.68 kB` gzip** (`<= 300 kB` budget); lazy `smoothScroll` (`GSAP + ScrollTrigger + Lenis`) **`52.15 kB` gzip**.
+
 ### Root Cause Investigation of 589 ms Forced Reflow (Documented for Phase 3)
 Code inspection & scroll/mount profiling identified four stacked causes behind the baseline `265–589 ms` Forced Reflow + `559 ms` style recalculation:
 1. **`WaveText.tsx` DOM inflation (~1,500–2,000 extra `<span>` nodes):** Wrapping every character of nav/button labels in 4 nested spans inflated total DOM nodes to `3,281`, making initial CSS style resolution inspect `5,784` elements. *(Resolved in Phase 2 by simplifying `WaveText` to a single accessible inline element.)*

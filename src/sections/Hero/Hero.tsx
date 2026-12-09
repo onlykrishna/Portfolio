@@ -13,12 +13,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { WaveText } from '../../components/WaveText/WaveText';
-import { HeroCanvas } from '../../components/HeroCanvas/HeroCanvas';
 import { Magnetic, SPRING_EASE } from '../../components/Motion/MotionPrimitives';
 import { AccentColor, MotionLevel, ResolvedTheme } from '../../hooks/useTheme';
 import { getMailtoHref } from '../../utils/contactInfo';
 import { requestMountSection } from '../../components/Common/LazySection';
 
+const HeroScene3D = lazy(() => import('../../components/HeroScene3D/HeroScene3D'));
 const NeuralGlobe = lazy(() => import('../../components/ThreeGlobe/NeuralGlobe'));
 
 interface HeroProps {
@@ -26,6 +26,7 @@ interface HeroProps {
   accent: AccentColor;
   motionLevel: MotionLevel;
   onOpenTerminal?: () => void;
+  onNavigate?: (id: string) => void;
 }
 
 const ROTATING_TITLES = [
@@ -42,29 +43,61 @@ const STACK_PILLS = [
   'React / Node.js',
 ];
 
-export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel, onOpenTerminal }) => {
+export const Hero: React.FC<HeroProps> = ({
+  theme,
+  accent,
+  motionLevel,
+  onOpenTerminal,
+  onNavigate,
+}) => {
   const [roleIndex, setRoleIndex] = useState(0);
-  const [enable3D, setEnable3D] = useState(false);
+  const [postPaintReady, setPostPaintReady] = useState(false);
+  const [webglFailed, setWebglFailed] = useState(false);
+  const [prefersReducedMedia, setPrefersReducedMedia] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
 
   useEffect(() => {
-    if (motionLevel === 'minimal') return;
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMedia(e.matches);
+    setPrefersReducedMedia(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Defer 3D / fallback canvas loading strictly after Hero text, CTAs & portrait paint
+  useEffect(() => {
+    let raf1 = 0;
+    let raf2 = 0;
+    let timer: number | undefined;
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        timer = window.setTimeout(() => setPostPaintReady(true), 120);
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (motionLevel === 'minimal' || prefersReducedMedia) return;
     const id = window.setInterval(() => {
       setRoleIndex((prev) => (prev + 1) % ROTATING_TITLES.length);
     }, 3200);
     return () => window.clearInterval(id);
-  }, [motionLevel]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const check = () => {
-      setEnable3D(window.innerWidth >= 768 && motionLevel === 'full');
-    };
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, [motionLevel]);
+  }, [motionLevel, prefersReducedMedia]);
 
   const scrollTo = (id: string) => {
+    if (onNavigate) {
+      onNavigate(id);
+      return;
+    }
     requestMountSection(id);
     window.requestAnimationFrame(() => {
       const el = document.getElementById(id);
@@ -77,14 +110,15 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel, onOpenTe
     });
   };
 
+  const useStaticOrFallback = prefersReducedMedia || motionLevel === 'minimal' || webglFailed;
+
   return (
     <section
       id="home"
       className="relative min-h-screen flex flex-col justify-between pt-24 sm:pt-28 pb-12 overflow-hidden bg-[var(--bg-primary)] transition-colors duration-300"
     >
-      {/* Animated Grid + Particle Network */}
+      {/* Ambient Grid */}
       <div className="absolute inset-0 bg-grid-pattern opacity-70 pointer-events-none" aria-hidden="true" />
-      <HeroCanvas theme={theme} accent={accent} motionLevel={motionLevel} />
 
       {/* Subtle Ambient Auras */}
       <div
@@ -98,16 +132,28 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel, onOpenTe
         aria-hidden="true"
       />
 
-      {/* Lazy-loaded Interactive 3D Neural Globe (Desktop + Full Motion) */}
-      {enable3D && (
-        <div
-          className="hidden xl:block absolute right-4 top-20 w-[380px] h-[380px] opacity-40 pointer-events-none z-0"
-          aria-hidden="true"
-        >
-          <Suspense fallback={null}>
-            <NeuralGlobe theme={theme} accent={accent} />
-          </Suspense>
-        </div>
+      {/* Single Post-Paint Background Scene (Never runs two scenes simultaneously) */}
+      {postPaintReady && (
+        <Suspense fallback={null}>
+          {useStaticOrFallback ? (
+            <div
+              className="fixed inset-y-0 right-0 w-full xl:w-[540px] opacity-35 pointer-events-none z-0 flex items-center justify-center"
+              aria-hidden="true"
+            >
+              <NeuralGlobe
+                theme={theme}
+                accent={accent}
+                staticOnly={prefersReducedMedia || motionLevel === 'minimal'}
+              />
+            </div>
+          ) : (
+            <HeroScene3D
+              theme={theme}
+              accent={accent}
+              onFallback={() => setWebglFailed(true)}
+            />
+          )}
+        </Suspense>
       )}
 
       {/* Main Content Container */}

@@ -35,6 +35,7 @@ interface NavbarProps {
   motionLevel: MotionLevel;
   onSetMotionLevel: (level: MotionLevel) => void;
   onOpenCommandPalette: () => void;
+  onNavigate?: (sectionId: string) => void;
 }
 
 const NAV_LINKS = [
@@ -64,6 +65,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   motionLevel,
   onSetMotionLevel,
   onOpenCommandPalette,
+  onNavigate,
 }) => {
   const scrollProgress = useScrollProgress();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -99,6 +101,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const scrollTo = (id: string) => {
     setIsMobileMenuOpen(false);
+    if (onNavigate) {
+      onNavigate(id);
+      return;
+    }
     requestMountSection(id);
     window.requestAnimationFrame(() => {
       const element = document.getElementById(id);
@@ -196,17 +202,18 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Right Controls */}
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              {/* Command Palette Button */}
+              {/* Command Palette / Mobile CLI Button */}
               <button
                 type="button"
                 onClick={onOpenCommandPalette}
                 data-cursor-label="CMD+K"
-                className="inline-flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-2 rounded-xl text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent-ink)] bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors"
-                aria-label="Open command palette"
-                title="Command Palette (Ctrl/Cmd + K)"
+                className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent-ink)] bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors"
+                aria-label="Open command palette CLI"
+                title="Command Palette & CLI (Ctrl/Cmd + K)"
               >
-                <Command className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline text-[11px]">K</span>
+                <Command className="w-3.5 h-3.5 shrink-0" />
+                <span className="text-[11px] font-semibold">CLI</span>
+                <span className="hidden sm:inline text-[11px] opacity-75" aria-hidden="true">⌘K</span>
               </button>
 
               {/* Theme & Visual Preferences Popover */}
