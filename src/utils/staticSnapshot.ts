@@ -146,20 +146,24 @@ export function generateStaticRootHtml(): string {
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
-    <section id="home" class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-7 space-y-5">
-        <p class="text-xs font-mono uppercase tracking-widest text-[var(--accent-ink)]">${escapeHtml(PORTFOLIO_PROFILE.title)}</p>
-        <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight">${escapeHtml(PORTFOLIO_PROFILE.name)}</h1>
-        <p class="text-base text-[var(--text-secondary)] max-w-2xl">${escapeHtml(PORTFOLIO_PROFILE.summary)}</p>
-        <div class="flex flex-wrap gap-3 text-sm font-mono">
-          <a href="#projects" class="px-5 py-3 rounded-2xl bg-[var(--accent)] text-[var(--accent-contrast)] font-bold">Explore My Work</a>
-          <a href="${escapeHtml(PORTFOLIO_PROFILE.resumeUrl)}" class="px-5 py-3 rounded-2xl border border-[var(--border-subtle)]">Download Resume</a>
-          <a href="#contact" class="px-5 py-3 rounded-2xl border border-[var(--border-subtle)]">Contact Me</a>
+    <section id="home" class="min-h-screen pt-24 sm:pt-28 pb-12 flex items-center">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <p class="text-xs font-mono uppercase tracking-widest text-[var(--accent-ink)]">${escapeHtml(PORTFOLIO_PROFILE.title)}</p>
+          <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight">${escapeHtml(PORTFOLIO_PROFILE.name)}</h1>
+          <p class="text-base text-[var(--text-secondary)] max-w-2xl">${escapeHtml(PORTFOLIO_PROFILE.summary)}</p>
+          <div class="flex flex-wrap gap-3 text-sm font-mono">
+            <a href="#projects" class="px-5 py-3 rounded-2xl bg-[var(--accent)] text-[var(--accent-contrast)] font-bold">Explore My Work</a>
+            <a href="${escapeHtml(PORTFOLIO_PROFILE.resumeUrl)}" class="px-5 py-3 rounded-2xl border border-[var(--border-subtle)]">Download Resume</a>
+            <a href="#contact" class="px-5 py-3 rounded-2xl border border-[var(--border-subtle)]">Contact Me</a>
+          </div>
         </div>
-      </div>
-      <div class="lg:col-span-5 flex justify-center">
-        <div class="rounded-3xl p-3 border border-[var(--border-accent)] bg-[var(--bg-card)] max-w-[340px]">
-          <img src="/krishna_portrait.jpg" srcset="/krishna_portrait_sm.jpg 400w, /krishna_portrait.jpg 640w" sizes="(max-width: 640px) 280px, 320px" alt="Krishna Maurya — Software Engineer" width="320" height="400" fetchpriority="high" class="rounded-2xl w-full object-cover" />
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="w-full max-w-[340px] rounded-3xl p-3 border border-[var(--border-accent)] bg-[var(--bg-card)]">
+            <div class="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[var(--bg-secondary)]">
+              <img src="/krishna_portrait.jpg" srcset="/krishna_portrait_sm.jpg 400w, /krishna_portrait.jpg 640w" sizes="(max-width: 640px) 280px, 320px" alt="Krishna Maurya — Software Engineer" width="320" height="400" fetchpriority="high" class="w-full h-full object-cover object-center" />
+            </div>
+          </div>
         </div>
       </div>
     </section>
