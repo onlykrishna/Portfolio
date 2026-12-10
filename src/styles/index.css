@@ -158,7 +158,17 @@ html {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis,
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }
 
 body {
@@ -166,7 +176,7 @@ body {
   color: var(--text-primary);
   min-height: 100vh;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Custom Scrollbar */
@@ -222,48 +232,20 @@ body {
   -webkit-backdrop-filter: blur(18px);
 }
 
-/* Wave Text Hover Ticker */
-.wave-target { cursor: pointer; }
-.wave-text {
-  vertical-align: middle;
-  min-width: 0;
-  max-width: 100%;
-  display: inline-flex;
-  align-items: center;
+/* Subtle Contrast Scrim over Persistent 3D Canvas (>=4.5:1 text contrast) */
+.canvas-contrast-scrim {
+  background: radial-gradient(
+    ellipse 85% 65% at 50% 45%,
+    rgba(248, 250, 252, 0.35),
+    rgba(248, 250, 252, 0.72)
+  );
 }
-.wave-words { white-space: normal; display: inline-flex; }
-.wave-window {
-  white-space: pre;
-  vertical-align: bottom;
-  height: 1.25em;
-  line-height: 1.25em;
-  display: inline-block;
-  overflow: hidden;
-}
-.wave-glyph {
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: calc(var(--i, 0) * 16ms);
-}
-.wave-glyph-front {
-  display: block;
-  height: 1.25em;
-  line-height: 1.25em;
-  color: inherit;
-}
-.wave-glyph-back {
-  display: block;
-  height: 1.25em;
-  line-height: 1.25em;
-  color: var(--accent-ink);
-}
-.wave-accent-btn .wave-glyph-back {
-  color: var(--accent-contrast);
-}
-.wave-target:hover .wave-glyph,
-.wave-target:focus-visible .wave-glyph {
-  transform: translateY(-50%);
+html.dark .canvas-contrast-scrim {
+  background: radial-gradient(
+    ellipse 85% 65% at 50% 45%,
+    rgba(5, 7, 11, 0.25),
+    rgba(5, 7, 11, 0.68)
+  );
 }
 
 /* Glow & Card Utilities */

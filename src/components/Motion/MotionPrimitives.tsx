@@ -138,6 +138,94 @@ export const ClipReveal: React.FC<ClipRevealProps> = ({
   );
 };
 
+function isDesktopFinePointer(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+
+interface SplitTextRevealProps {
+  text: string;
+  className?: string;
+  motionLevel?: MotionLevel;
+}
+
+export const SplitTextReveal: React.FC<SplitTextRevealProps> = ({
+  text,
+  className = '',
+  motionLevel = 'full',
+}) => {
+  const containerRef = useRef<HTMLSpanElement | null>(null);
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isStatic = motionLevel !== 'full' || prefersReduced;
+
+  const [revealed, setRevealed] = useState<boolean>(isStatic);
+
+  useEffect(() => {
+    if (isStatic) {
+      setRevealed(true);
+      return;
+    }
+    const el = containerRef.current;
+    if (!el || typeof window === 'undefined' || !('IntersectionObserver' in window)) {
+      setRevealed(true);
+      return;
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= window.innerHeight + 180) {
+      setRevealed(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '220px 0px', threshold: 0.01 }
+    );
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, [isStatic]);
+
+  if (isStatic) {
+    return <span className={className}>{text}</span>;
+  }
+
+  const words = text.split(' ');
+
+  return (
+    <span
+      ref={containerRef}
+      className={`inline-flex flex-wrap gap-x-[0.26em] ${className}`}
+      aria-label={text}
+    >
+      {words.map((word, idx) => (
+        <span key={`${word}-${idx}`} className="inline-block overflow-hidden align-bottom" aria-hidden="true">
+          <motion.span
+            className="inline-block"
+            initial={{ y: '65%', opacity: 0 }}
+            animate={revealed ? { y: '0%', opacity: 1 } : { y: '65%', opacity: 0 }}
+            transition={{
+              duration: 0.5,
+              delay: Math.min(idx * 0.045, 0.22),
+              ease: SPRING_EASE,
+            }}
+          >
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </span>
+  );
+};
+
 interface MagneticProps {
   children: React.ReactNode;
   className?: string;
@@ -158,8 +246,7 @@ export const Magnetic: React.FC<MagneticProps> = ({
   const springY = useSpring(y, { stiffness: 260, damping: 20, mass: 0.5 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (motionLevel !== 'full' || !ref.current) return;
-    if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
+    if (motionLevel !== 'full' || !ref.current || !isDesktopFinePointer()) return;
     const rect = ref.current.getBoundingClientRect();
     const offsetX = (e.clientX - (rect.left + rect.width / 2)) * strength;
     const offsetY = (e.clientY - (rect.top + rect.height / 2)) * strength;
@@ -199,27 +286,41 @@ export const TiltCard: React.FC<TiltCardProps> = ({
   const ref = useRef<HTMLDivElement | null>(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [5, -5]), {
+  const [glare, setGlare] = useState<{ x: number; y: number; active: boolean }>({
+    x: 50,
+    y: 50,
+    active: false,
+  });
+
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [5.5, -5.5]), {
     stiffness: 220,
     damping: 22,
   });
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-5, 5]), {
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-5.5, 5.5]), {
     stiffness: 220,
     damping: 22,
   });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (motionLevel !== 'full' || !ref.current) return;
-    if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
+    if (motionLevel !== 'full' || !ref.current || !isDesktopFinePointer()) return;
     const rect = ref.current.getBoundingClientRect();
-    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
-    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    mouseX.set(nx - 0.5);
+    mouseY.set(ny - 0.5);
+    setGlare({ x: nx * 100, y: ny * 100, active: true });
   };
 
   const handleMouseLeave = () => {
     mouseX.set(0);
     mouseY.set(0);
+    setGlare((prev) => ({ ...prev, active: false }));
   };
+
+  const tiltEnabled =
+    motionLevel === 'full' &&
+    typeof window !== 'undefined' &&
+    !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   return (
     <motion.div
@@ -227,13 +328,23 @@ export const TiltCard: React.FC<TiltCardProps> = ({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={
-        motionLevel === 'full'
+        tiltEnabled
           ? { rotateX, rotateY, transformPerspective: 1000, transformStyle: 'preserve-3d' }
           : undefined
       }
-      className={className}
+      className={`relative ${className}`}
     >
       {children}
+      {tiltEnabled && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-300 z-20"
+          style={{
+            opacity: glare.active ? 0.55 : 0,
+            background: `radial-gradient(360px circle at ${glare.x}% ${glare.y}%, rgba(255,255,255,0.12), transparent 65%)`,
+          }}
+        />
+      )}
     </motion.div>
   );
 };

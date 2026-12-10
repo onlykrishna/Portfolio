@@ -122,11 +122,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      {/* Top Scroll Progress Bar */}
+      {/* Top Scroll Progress Bar (GPU composite scaleX) */}
       <div
-        className="fixed top-0 left-0 h-[2px] z-[100] transition-all duration-150 pointer-events-none"
+        id="scroll-progress-bar"
+        className="fixed top-0 left-0 right-0 h-[2px] z-[100] pointer-events-none origin-left will-change-transform"
         style={{
-          width: `${scrollProgress}%`,
+          transform: `scaleX(${Math.max(0, Math.min(1, scrollProgress / 100))})`,
           background: 'linear-gradient(90deg, var(--accent), var(--accent-2))',
         }}
         aria-hidden="true"

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDown,
@@ -17,6 +17,7 @@ import { Magnetic, SPRING_EASE } from '../../components/Motion/MotionPrimitives'
 import { AccentColor, MotionLevel, ResolvedTheme } from '../../hooks/useTheme';
 import { getMailtoHref } from '../../utils/contactInfo';
 import { requestMountSection } from '../../components/Common/LazySection';
+import { afterLoadIdle, isConstrainedConnection } from '../../utils/networkHints';
 
 const HeroScene3D = lazy(() => import('../../components/HeroScene3D/HeroScene3D'));
 const NeuralGlobe = lazy(() => import('../../components/ThreeGlobe/NeuralGlobe'));
@@ -51,8 +52,9 @@ export const Hero: React.FC<HeroProps> = ({
   onNavigate,
 }) => {
   const [roleIndex, setRoleIndex] = useState(0);
-  const [postPaintReady, setPostPaintReady] = useState(false);
+  const [postLoadReady, setPostLoadReady] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [constrainedNet] = useState(() => isConstrainedConnection());
   const [prefersReducedMedia, setPrefersReducedMedia] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -68,21 +70,9 @@ export const Hero: React.FC<HeroProps> = ({
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Defer 3D / fallback canvas loading strictly after Hero text, CTAs & portrait paint
+  // Defer 3D / fallback chunk load until after window.load + requestIdleCallback
   useEffect(() => {
-    let raf1 = 0;
-    let raf2 = 0;
-    let timer: number | undefined;
-    raf1 = window.requestAnimationFrame(() => {
-      raf2 = window.requestAnimationFrame(() => {
-        timer = window.setTimeout(() => setPostPaintReady(true), 120);
-      });
-    });
-    return () => {
-      window.cancelAnimationFrame(raf1);
-      window.cancelAnimationFrame(raf2);
-      if (timer) window.clearTimeout(timer);
-    };
+    return afterLoadIdle(() => setPostLoadReady(true), 450);
   }, []);
 
   useEffect(() => {
@@ -110,7 +100,10 @@ export const Hero: React.FC<HeroProps> = ({
     });
   };
 
-  const useStaticOrFallback = prefersReducedMedia || motionLevel === 'minimal' || webglFailed;
+  const handleWebGLFallback = useCallback(() => setWebglFailed(true), []);
+
+  const useStaticOrFallback =
+    prefersReducedMedia || motionLevel === 'minimal' || webglFailed || constrainedNet;
 
   return (
     <section
@@ -132,8 +125,8 @@ export const Hero: React.FC<HeroProps> = ({
         aria-hidden="true"
       />
 
-      {/* Single Post-Paint Background Scene (Never runs two scenes simultaneously) */}
-      {postPaintReady && (
+      {/* Single Post-Load-Idle Background Scene (Never runs two scenes simultaneously) */}
+      {postLoadReady && (
         <Suspense fallback={null}>
           {useStaticOrFallback ? (
             <div
@@ -143,14 +136,14 @@ export const Hero: React.FC<HeroProps> = ({
               <NeuralGlobe
                 theme={theme}
                 accent={accent}
-                staticOnly={prefersReducedMedia || motionLevel === 'minimal'}
+                staticOnly={prefersReducedMedia || motionLevel === 'minimal' || constrainedNet}
               />
             </div>
           ) : (
             <HeroScene3D
               theme={theme}
               accent={accent}
-              onFallback={() => setWebglFailed(true)}
+              onFallback={handleWebGLFallback}
             />
           )}
         </Suspense>

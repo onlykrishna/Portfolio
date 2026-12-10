@@ -125,22 +125,28 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/', { waitUntil: 'load' });
 
-      // Check SVG Tech Universe nodes pairwise bounding boxes do not overlap
+      // Check 3D Skill Orbit cluster & directory buttons pairwise bounding boxes do not overlap
       await page.locator('#how-i-build').scrollIntoViewIfNeeded();
-      await page.locator('#how-i-build svg[role="img"]').waitFor({ state: 'visible', timeout: 5000 });
+      await page.locator('#how-i-build [role="group"]').waitFor({ state: 'visible', timeout: 5000 });
       await page.waitForTimeout(300);
 
-      const svgOverlaps = await page.evaluate(() => {
-        const svg = document.querySelector('#how-i-build svg[role="img"]');
-        if (!svg) return ['SVG not found'];
-        const rects = Array.from(svg.querySelectorAll('g[role="button"] rect, g[transform] > rect'));
-        const boxes = rects.map((r, idx) => {
-          const b = r.getBoundingClientRect();
-          const label =
-            r.parentElement?.getAttribute('aria-label') ||
-            r.parentElement?.textContent?.trim() ||
-            `node-${idx}`;
-          return { label, left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+      const orbitOverlaps = await page.evaluate(() => {
+        const group = document.querySelector('#how-i-build [role="group"]');
+        const list = document.querySelector('#how-i-build [aria-label="Technology skills list"]');
+        if (!group || !list) return ['Skill orbit / accessible list missing'];
+        const buttons = [
+          ...Array.from(group.querySelectorAll('button')),
+          ...Array.from(list.querySelectorAll('button')),
+        ];
+        const boxes = buttons.map((b, idx) => {
+          const r = b.getBoundingClientRect();
+          return {
+            label: b.getAttribute('aria-label') || b.textContent?.trim() || `btn-${idx}`,
+            left: r.left,
+            right: r.right,
+            top: r.top,
+            bottom: r.bottom,
+          };
         });
 
         const collisions: string[] = [];
@@ -157,7 +163,7 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
         }
         return collisions;
       });
-      expect(svgOverlaps, `SVG overlaps at ${width}px`).toEqual([]);
+      expect(orbitOverlaps, `3D Orbit / List overlaps at ${width}px`).toEqual([]);
 
       // Check Flagship badge in Project cards never overlaps the visual schematic
       await page.locator('#projects').scrollIntoViewIfNeeded();
@@ -317,12 +323,31 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
     await page.keyboard.press('Escape');
     await expect(cmdDialog).toBeHidden();
 
-    // How I Build (Technology Stack Inspector + Approach)
+    // How I Build (3D Skill Orbit Cluster + Accessible Directory + Project Highlighting)
     await page.locator('#how-i-build').scrollIntoViewIfNeeded();
-    await page.getByRole('button', { name: 'Select FastAPI technology node' }).waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByRole('button', { name: /Select AI \/ ML skill cluster/i }).waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByRole('button', { name: /Select AI \/ ML skill cluster/i }).click();
+    await page.getByRole('button', { name: /Select Backend skill cluster/i }).click();
     await page.getByRole('button', { name: 'Select FastAPI technology node' }).click();
     await expect(page.locator('#how-i-build')).toContainText('ACTIVE: FASTAPI');
     await expect(page.locator('#how-i-build')).toContainText('AI Launch Path (ALP)');
+
+    // Confirm cluster selection highlights matching projects cleanly in Selected Work
+    await page.locator('#projects').scrollIntoViewIfNeeded();
+    await page.locator('#projects h2').scrollIntoViewIfNeeded();
+    await expect
+      .poll(
+        () =>
+          page
+            .locator('#projects h2 span[aria-hidden="true"] > span')
+            .first()
+            .evaluate((el) => parseFloat(getComputedStyle(el).opacity)),
+        { timeout: 4000 }
+      )
+      .toBe(1);
+    await page.getByRole('button', { name: 'Clear Highlight' }).waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByRole('button', { name: 'Clear Highlight' }).click();
+    await expect(page.getByRole('button', { name: 'Clear Highlight' })).toBeHidden();
 
     // Projects filter chips + empty state + reset
     await page.locator('#projects').scrollIntoViewIfNeeded();
@@ -366,5 +391,126 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
     await page.fill('#contact-message', 'Testing form validation');
     await page.getByRole('button', { name: /Send Message/i }).click();
     await expect(page.locator('#contact [role="alert"]')).toContainText('valid email');
+  });
+
+  test('6. WebGL context loss falls back smoothly to NeuralGlobe Canvas2D without errors or blank area', async ({ page }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/', { waitUntil: 'load' });
+    await page.locator('#home canvas[data-webgl-ready="1"]').waitFor({ state: 'attached', timeout: 8000 });
+
+    // Trigger WEBGL_lose_context on the mounted R3F canvas
+    const lostTriggered = await page.evaluate(() => {
+      const canvas = document.querySelector('#home canvas') as HTMLCanvasElement | null;
+      if (!canvas) return false;
+      const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+      if (gl) {
+        const ext = gl.getExtension('WEBGL_lose_context');
+        if (ext) {
+          ext.loseContext();
+          return true;
+        }
+      }
+      canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+      return true;
+    });
+    expect(lostTriggered).toBe(true);
+
+    // Wait for Canvas2D NeuralGlobe fallback to mount (1 non-zero canvas, no WebGL context)
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const c = document.querySelector('#home canvas') as HTMLCanvasElement | null;
+            if (!c) return { count: 0, width: 0, height: 0, has2D: false };
+            const all = document.querySelectorAll('#home canvas').length;
+            const rect = c.getBoundingClientRect();
+            const ctx2d = c.getContext('2d');
+            return {
+              count: all,
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+              has2D: Boolean(ctx2d),
+            };
+          }),
+        { timeout: 6000 }
+      )
+      .toMatchObject({ count: 1, has2D: true });
+
+    const box = await page.locator('#home canvas').boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.width).toBeGreaterThan(100);
+    expect(box!.height).toBeGreaterThan(100);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('7. Keyboard scrolling (PageDown, PageUp, Space, End, Home, Tab) works with Lenis active', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.classList.contains('lenis')), { timeout: 6000 })
+      .toBe(true);
+
+    const startY = await page.evaluate(() => window.scrollY);
+    expect(startY).toBe(0);
+
+    // PageDown scrolls down
+    await page.keyboard.press('PageDown');
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+      .toBeGreaterThan(200);
+    const afterPgDn = await page.evaluate(() => window.scrollY);
+
+    // Space scrolls further down
+    await page.keyboard.press('Space');
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+      .toBeGreaterThan(afterPgDn + 100);
+    const afterSpace = await page.evaluate(() => window.scrollY);
+
+    // PageUp scrolls back up
+    await page.keyboard.press('PageUp');
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+      .toBeLessThan(afterSpace - 100);
+
+    // End jumps near page bottom, Home returns to top
+    await page.keyboard.press('End');
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 4000 })
+      .toBeGreaterThan(5000);
+    await page.waitForTimeout(250);
+
+    await page.keyboard.press('Home');
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 4000 })
+      .toBeLessThanOrEqual(20);
+
+    // Tabbing forward past Hero CTAs focuses off-screen sections/footer links & scrolls viewport
+    let scrolledByTab = false;
+    for (let i = 0; i < 45; i++) {
+      await page.keyboard.press('Tab');
+      const y = await page.evaluate(() => window.scrollY);
+      if (y > 250) {
+        scrolledByTab = true;
+        break;
+      }
+    }
+    expect(scrolledByTab).toBe(true);
+
+    // Explicitly focusing a deep off-screen link must also scroll it into view cleanly
+    await page.keyboard.press('Home');
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+      .toBeLessThanOrEqual(20);
+    await page.locator('footer nav a').first().focus();
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+      .toBeGreaterThan(1500);
   });
 });

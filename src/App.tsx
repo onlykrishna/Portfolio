@@ -17,6 +17,8 @@ import { Contact } from './sections/Contact/Contact';
 import { Footer } from './components/Footer/Footer';
 import { ProjectModal } from './components/ProjectModal/ProjectModal';
 import { PortfolioAssistant } from './components/PortfolioAssistant/PortfolioAssistant';
+import { afterLoadIdle } from './utils/networkHints';
+import { ClusterId, sceneRigState } from './components/HeroScene3D/sceneRigState';
 
 const CommandPalette = lazy(() =>
   import('./components/CommandPalette/CommandPalette').then((m) => ({ default: m.CommandPalette }))
@@ -54,14 +56,31 @@ export const App: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [paletteMode, setPaletteMode] = useState<PaletteMode>('search');
+  const [highlightedCluster, setHighlightedCluster] = useState<ClusterId | null>(null);
+  const [highlightedProjectIds, setHighlightedProjectIds] = useState<string[]>([]);
   const smoothScrollRef = useRef<SmoothScrollModule | null>(null);
+
+  const handleHighlightCluster = useCallback(
+    (cluster: ClusterId | null, projectIds: string[]) => {
+      setHighlightedCluster(cluster);
+      setHighlightedProjectIds(projectIds);
+    },
+    []
+  );
+
+  const clearClusterHighlight = useCallback(() => {
+    setHighlightedCluster(null);
+    setHighlightedProjectIds([]);
+    sceneRigState.activeCluster = null;
+    sceneRigState.invalidate?.();
+  }, []);
 
   const openPalette = useCallback((mode: PaletteMode = 'search') => {
     setPaletteMode(mode);
     setIsPaletteOpen(true);
   }, []);
 
-  // Lazy-load Lenis + GSAP ScrollTrigger after first paint cleanly
+  // Defer Lenis + GSAP ScrollTrigger load until after window.load + requestIdleCallback
   useEffect(() => {
     let cleanup: (() => void) | undefined;
     let cancelled = false;
@@ -70,17 +89,17 @@ export const App: React.FC = () => {
       (typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-    const raf = window.requestAnimationFrame(() => {
+    const cancelIdle = afterLoadIdle(() => {
       import('./utils/smoothScroll').then((mod) => {
         if (cancelled) return;
         smoothScrollRef.current = mod;
         cleanup = mod.initSmoothScroll(prefersReduced);
       });
-    });
+    }, 500);
 
     return () => {
       cancelled = true;
-      window.cancelAnimationFrame(raf);
+      cancelIdle();
       cleanup?.();
     };
   }, [motionLevel]);
@@ -199,7 +218,7 @@ export const App: React.FC = () => {
 
   return (
     <MotionConfig reducedMotion={motionLevel === 'minimal' ? 'always' : 'user'}>
-      <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] relative overflow-x-hidden selection:bg-[var(--accent)]/25 selection:text-[var(--accent-ink)] transition-colors duration-300">
+      <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] relative overflow-x-clip selection:bg-[var(--accent)]/25 selection:text-[var(--accent-ink)] transition-colors duration-300">
         <a
           href="#home"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[150] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[var(--accent)] focus:text-[var(--accent-contrast)] focus:font-semibold focus:text-xs"
@@ -209,6 +228,9 @@ export const App: React.FC = () => {
 
         {/* Custom Desktop Cursor */}
         <CustomCursor motionLevel={motionLevel} />
+
+        {/* Subtle CSS Scrim ensuring >=4.5:1 text contrast over persistent fixed canvas */}
+        <div className="fixed inset-0 canvas-contrast-scrim z-[1] pointer-events-none" aria-hidden="true" />
 
         {/* Interactive Cursor Ambient Spotlight */}
         <div className="fixed inset-0 spotlight-overlay z-30 pointer-events-none" aria-hidden="true" />
@@ -256,7 +278,13 @@ export const App: React.FC = () => {
             id="projects"
             minHeightClass="min-h-[5272px] md:min-h-[3400px] lg:min-h-[2844px]"
           >
-            <Projects motionLevel={motionLevel} onSelectProject={handleSelectProject} />
+            <Projects
+              motionLevel={motionLevel}
+              onSelectProject={handleSelectProject}
+              highlightedCluster={highlightedCluster}
+              highlightedProjectIds={highlightedProjectIds}
+              onClearClusterHighlight={clearClusterHighlight}
+            />
           </LazySection>
 
           <LazySection
@@ -264,7 +292,13 @@ export const App: React.FC = () => {
             aliasIds={['about', 'expertise']}
             minHeightClass="min-h-[1836px] md:min-h-[1300px] lg:min-h-[1110px]"
           >
-            <Expertise motionLevel={motionLevel} onSelectProject={handleSelectProject} />
+            <Expertise
+              motionLevel={motionLevel}
+              onSelectProject={handleSelectProject}
+              highlightedCluster={highlightedCluster}
+              onHighlightCluster={handleHighlightCluster}
+              onNavigate={scrollToSection}
+            />
           </LazySection>
 
           <LazySection

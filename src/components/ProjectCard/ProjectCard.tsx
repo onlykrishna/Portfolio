@@ -11,6 +11,7 @@ interface ProjectCardProps {
   onSelect: (project: Project) => void;
   motionLevel?: MotionLevel;
   featuredWide?: boolean;
+  highlighted?: boolean;
 }
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({
@@ -18,13 +19,16 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   onSelect,
   motionLevel = 'full',
   featuredWide = false,
+  highlighted = false,
 }) => {
   return (
     <TiltCard motionLevel={motionLevel} className="h-full">
       <article
         data-cursor-label="CASE STUDY"
         className={`group relative h-full bg-[var(--bg-card)] rounded-2xl border overflow-hidden flex flex-col justify-between glow-card transition-all duration-300 ${
-          project.flagship
+          highlighted
+            ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/40 shadow-glow'
+            : project.flagship
             ? 'border-[var(--border-accent)] hover:shadow-glow'
             : 'border-[var(--border-subtle)] hover:border-[var(--border-accent)]'
         }`}

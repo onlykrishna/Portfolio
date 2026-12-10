@@ -139,6 +139,20 @@ Because live CDN/server TTFB varies across runs, both `main` (`2ec893f`) and `fe
 - **Throttled (`4x CPU / Slow 4G`)**: LCP **`1,700 ms`** (`krishna_portrait.webp`), CLS **`0.00`**, DOM **`296`** elements, ForcedReflow **`80 ms`** (`motion-vendor-C66aMWIi.js` — `motion-vendor` removal scoped to **3c**).
 - **Bundle Budgets**: Initial JS gzip **`160.68 kB`** (`-0.11 kB` vs Phase 2 `160.79 kB` — `<= +40 kB` target met); lazy `HeroScene3D` R3F chunk **`239.68 kB` gzip** (`<= 300 kB` budget); lazy `smoothScroll` (`GSAP + ScrollTrigger + Lenis`) **`52.15 kB` gzip**.
 
+### Pre-3b Baseline (`load + requestIdleCallback` Deferred Loading, Slow 4G / FPS / TBT / INP)
+- **Slow 4G Resource Waterfall (`390×844`, `4x CPU`)**: Fonts CSS completed **`458.3 ms`**, portrait WebP completed **`708.3 ms`** (LCP **`720 ms`**), `window.loadEventEnd` **`1,794.5 ms`**, deferred `HeroScene3D` download started **`1,988.2 ms`**, `smoothScroll` started **`1,995.7 ms`** (proving portrait + fonts finish cleanly before 3D download starts).
+- **FPS (`1500 ms` rAF probe)**: Desktop `1440×900` (`1x CPU`) **`58.7 FPS`** avg (`29.9 FPS` min); Mobile `390×844` (`4x CPU`) **`60.0 FPS`** avg (`59.5 FPS` min).
+- **Long Tasks & TBT (`390×844`, `4x CPU / Slow 4G`)**: `3` long tasks, total **`460 ms`**, **TBT `310 ms`**.
+- **INP-Style Interaction Latency (while 3D running)**: Desktop `Cmd+K` palette **`270.1 ms`**; `4x CPU` mobile `ProjectModal` **`142.0 ms`**; `4x CPU` mobile first lazy `Cmd+K` palette **`459.5 ms`**.
+
+### Phase 3b Final Measurement (`frameloop="demand"`, Persistent Fixed R3F + ScrollTrigger Morph + 3D Orbit)
+- **Chrome DevTools (`390×844`)**: Unthrottled LCP **`121 ms`**, Throttled (`4x CPU / Slow 4G`) LCP **`1,699 ms`**, CLS **`0.00`**, ForcedReflow **`46 ms`**, DOM **`297`** elements; Lighthouse Accessibility **`100`**, Best Practices **`100`**, SEO **`100`** (`0` contrast/accessibility failures over canvas + CSS scrim).
+- **Slow 4G Waterfall (`390×844`, `4x CPU`)**: Fonts CSS completed **`507.8 ms`**, portrait WebP completed **`730.0 ms`** (LCP **`740 ms`**), `window.loadEventEnd` **`1,822.5 ms`**, `HeroScene3D` started **`2,004.5 ms`**, `smoothScroll` started **`2,014.7 ms`**.
+- **FPS, Long Tasks, TBT & INP (`3b`)**:
+  - Desktop `1440×900` (`1x CPU`): **`60.0 FPS`** avg (`59.5 FPS` min); `Cmd+K` palette **`143.8 ms`**.
+  - Mobile `390×844` (`4x CPU / Slow 4G`): **`60.0 FPS`** avg (`59.5 FPS` min); `2` long tasks totaling **`325 ms`** (**TBT `225 ms`**, `-85 ms` vs Pre-3b); `ProjectModal` **`190.2 ms`**, first lazy `Cmd+K` palette **`396.4 ms`**.
+- **3b Bundle Sizes**: Initial critical JS gzip **`161.75 kB`** (`index` `93.67 kB` + `motion-vendor` `62.44 kB` + `icons` `5.64 kB`); lazy `HeroScene3D` **`240.48 kB` gzip** (`<= 300 kB`); lazy `smoothScroll` **`52.80 kB` gzip**.
+
 ### Root Cause Investigation of 589 ms Forced Reflow (Documented for Phase 3)
 Code inspection & scroll/mount profiling identified four stacked causes behind the baseline `265–589 ms` Forced Reflow + `559 ms` style recalculation:
 1. **`WaveText.tsx` DOM inflation (~1,500–2,000 extra `<span>` nodes):** Wrapping every character of nav/button labels in 4 nested spans inflated total DOM nodes to `3,281`, making initial CSS style resolution inspect `5,784` elements. *(Resolved in Phase 2 by simplifying `WaveText` to a single accessible inline element.)*

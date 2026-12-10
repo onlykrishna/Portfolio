@@ -3,7 +3,8 @@ import { projects } from '../../data/projects';
 import { Project } from '../../types';
 import { ProjectCard } from '../../components/ProjectCard/ProjectCard';
 import { MotionLevel } from '../../hooks/useTheme';
-import { Reveal, StaggerContainer, StaggerItem } from '../../components/Motion/MotionPrimitives';
+import { Reveal, SplitTextReveal, StaggerContainer, StaggerItem } from '../../components/Motion/MotionPrimitives';
+import { ClusterId } from '../../components/HeroScene3D/sceneRigState';
 import { Sparkles, Smartphone, Cpu, Globe, Search, X, RotateCcw, ArrowUpRight, BookOpen } from 'lucide-react';
 
 type ProjectFilter = 'all' | 'ai' | 'mobile';
@@ -11,6 +12,9 @@ type ProjectFilter = 'all' | 'ai' | 'mobile';
 interface ProjectsProps {
   motionLevel: MotionLevel;
   onSelectProject: (project: Project) => void;
+  highlightedCluster?: ClusterId | null;
+  highlightedProjectIds?: string[];
+  onClearClusterHighlight?: () => void;
 }
 
 const flagshipProjects = projects.filter((p) => p.tier !== 'client');
@@ -32,7 +36,13 @@ function matchesFilter(project: Project, filter: ProjectFilter): boolean {
   return true;
 }
 
-export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject }) => {
+export const Projects: React.FC<ProjectsProps> = ({
+  motionLevel,
+  onSelectProject,
+  highlightedCluster = null,
+  highlightedProjectIds = [],
+  onClearClusterHighlight,
+}) => {
   const [filter, setFilter] = useState<ProjectFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -68,7 +78,7 @@ export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject
   return (
     <section
       id="projects"
-      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
+      className="py-20 sm:py-28 bg-[var(--bg-primary)]/80 relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
       <div
         className="absolute top-1/3 left-1/4 w-[500px] h-[300px] rounded-full blur-[140px] pointer-events-none opacity-20"
@@ -86,7 +96,7 @@ export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject
               01 // Selected Work
             </span>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
-              Selected Work.
+              <SplitTextReveal text="Selected Work." motionLevel={motionLevel} />
             </h2>
             <p className="text-base text-[var(--text-secondary)] max-w-xl leading-relaxed">
               Six core systems spanning conversational &amp; on-device AI pipelines, Google Play mobile apps, and real-time backend architectures.
@@ -159,6 +169,24 @@ export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject
           </button>
         </div>
 
+        {/* Cluster Highlight Indicator (synced from How I Build 3D Orbit) */}
+        {highlightedCluster && highlightedProjectIds.length > 0 && (
+          <div className="mb-6 flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[var(--accent-surface)] border border-[var(--border-accent)] text-xs font-mono">
+            <span className="text-[var(--text-primary)]">
+              Highlighting projects matching <strong className="text-[var(--accent-ink)] uppercase">{highlightedCluster}</strong> skill cluster
+            </span>
+            {onClearClusterHighlight && (
+              <button
+                type="button"
+                onClick={onClearClusterHighlight}
+                className="px-2.5 py-1 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--accent)]"
+              >
+                Clear Highlight
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Flagship 6-Card Grid */}
         {filteredProjects.length > 0 ? (
           <StaggerContainer
@@ -177,6 +205,7 @@ export const Projects: React.FC<ProjectsProps> = ({ motionLevel, onSelectProject
                   onSelect={onSelectProject}
                   motionLevel={motionLevel}
                   featuredWide={filter === 'all' && !searchQuery && idx === 0}
+                  highlighted={highlightedProjectIds.includes(project.id)}
                 />
               </StaggerItem>
             ))}

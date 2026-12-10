@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { WaveText } from '../../components/WaveText/WaveText';
 import { MotionLevel } from '../../hooks/useTheme';
-import { Magnetic, Reveal } from '../../components/Motion/MotionPrimitives';
+import { Magnetic, Reveal, SplitTextReveal } from '../../components/Motion/MotionPrimitives';
 import { ObfuscatedEmail } from '../../components/Common/ObfuscatedEmail';
 import { getContactEmail, getMailtoHref } from '../../utils/contactInfo';
 
@@ -145,7 +145,7 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
   return (
     <section
       id="contact"
-      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
+      className="py-20 sm:py-28 bg-[var(--bg-primary)]/82 relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
       <div
         className="absolute bottom-0 right-1/4 w-[500px] h-[300px] rounded-full blur-[140px] pointer-events-none opacity-20"
@@ -161,7 +161,7 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
             05 // Initiate Contact
           </span>
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
-            Let&apos;s Build Something Meaningful.
+            <SplitTextReveal text="Let's Build Something Meaningful." motionLevel={motionLevel} />
           </h2>
           <p className="text-base text-[var(--text-secondary)] leading-relaxed">
             Open to Software Engineering, AI Engineering, Flutter/Mobile, and Full-Stack roles or technical collaborations.

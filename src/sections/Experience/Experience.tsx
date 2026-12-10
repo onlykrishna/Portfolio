@@ -2,7 +2,7 @@ import React from 'react';
 import { Timeline } from '../../components/Timeline/Timeline';
 import { Award, GraduationCap, ExternalLink, MapPin } from 'lucide-react';
 import { MotionLevel } from '../../hooks/useTheme';
-import { Reveal } from '../../components/Motion/MotionPrimitives';
+import { Reveal, SplitTextReveal } from '../../components/Motion/MotionPrimitives';
 import { achievements } from '../../data/achievements';
 import { PORTFOLIO_PROFILE } from '../../data/knowledgeBase';
 
@@ -14,7 +14,7 @@ export const Experience: React.FC<ExperienceProps> = ({ motionLevel }) => {
   return (
     <section
       id="experience"
-      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
+      className="py-20 sm:py-28 bg-[var(--bg-primary)]/82 relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -26,7 +26,7 @@ export const Experience: React.FC<ExperienceProps> = ({ motionLevel }) => {
               03 // Career &amp; Credentials
             </span>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
-              Experience &amp; Education.
+              <SplitTextReveal text="Experience & Education." motionLevel={motionLevel} />
             </h2>
             <p className="text-base text-[var(--text-secondary)] max-w-xl leading-relaxed">
               Progression from Intern to Associate Software Engineer at Aeologic Technologies, preceded by a Full-Stack internship at Grazitti Interactive and a B.Tech in CSE.

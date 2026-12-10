@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Github, GitBranch, ExternalLink, RefreshCw, AlertCircle } from 'lucide-react';
 import { MotionLevel } from '../../hooks/useTheme';
-import { Reveal, StaggerContainer, StaggerItem } from '../../components/Motion/MotionPrimitives';
+import { Reveal, SplitTextReveal, StaggerContainer, StaggerItem } from '../../components/Motion/MotionPrimitives';
 
 interface GitHubSectionProps {
   motionLevel: MotionLevel;
@@ -116,7 +116,7 @@ export const GitHubSection: React.FC<GitHubSectionProps> = ({ motionLevel }) => 
   return (
     <section
       id="github"
-      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
+      className="py-20 sm:py-28 bg-[var(--bg-primary)]/82 relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -127,7 +127,7 @@ export const GitHubSection: React.FC<GitHubSectionProps> = ({ motionLevel }) => 
               04 // Open Source
             </span>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
-              Open Source &amp; GitHub.
+              <SplitTextReveal text="Open Source & GitHub." motionLevel={motionLevel} />
             </h2>
             <p className="text-base text-[var(--text-secondary)] max-w-2xl">
               Synced from <code className="font-mono text-xs text-[var(--accent-ink)]">api.github.com/users/onlykrishna</code> with 30-minute client caching and rate-limit fallback.
