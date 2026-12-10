@@ -14,11 +14,16 @@ import {
 } from 'lucide-react';
 import { WaveText } from '../../components/WaveText/WaveText';
 import { MotionLevel } from '../../hooks/useTheme';
-import { Magnetic, Reveal } from '../../components/Motion/MotionPrimitives';
+import { Magnetic, Reveal, SplitTextReveal } from '../../components/Motion/MotionPrimitives';
+import { ObfuscatedEmail } from '../../components/Common/ObfuscatedEmail';
+import { getContactEmail, getMailtoHref } from '../../utils/contactInfo';
 
 interface ContactProps {
   motionLevel: MotionLevel;
 }
+
+// TODO: Set VITE_CONTACT_FORM_ENDPOINT (Web3Forms / Formspree) once provided in QUESTIONS.md
+const FORM_ENDPOINT = import.meta.env.VITE_CONTACT_FORM_ENDPOINT || '';
 
 export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
   const [formData, setFormData] = useState({
@@ -26,6 +31,7 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
     email: '',
     subject: '',
     message: '',
+    botcheck: '',
   });
 
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -33,22 +39,51 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const emailAddress = 'krishnamaurya2204@gmail.com';
-
   const handleCopyEmail = async () => {
+    const emailAddress = getContactEmail();
     try {
-      await navigator.clipboard.writeText(emailAddress);
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2500);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(emailAddress);
+        setCopiedEmail(true);
+        setTimeout(() => setCopiedEmail(false), 2500);
+        return;
+      }
     } catch {
-      setStatusMessage(`Email address: ${emailAddress}`);
+      // Fallback below for restricted clipboard permissions / non-HTTPS contexts
     }
+
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = emailAddress;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      if (copied) {
+        setCopiedEmail(true);
+        setTimeout(() => setCopiedEmail(false), 2500);
+        return;
+      }
+    } catch {
+      // Fall through to status message
+    }
+
+    setStatusMessage(`Direct email copied fallback: ${emailAddress}`);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
     setStatusMessage(null);
+
+    // Honeypot anti-spam trap
+    if (formData.botcheck.trim().length > 0) {
+      setStatusMessage('Thank you. Your inquiry has been processed.');
+      return;
+    }
 
     const name = formData.name.trim();
     const email = formData.email.trim();
@@ -65,27 +100,52 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
       return;
     }
 
-    setIsSubmitting(true);
-
-    const subjectParam = encodeURIComponent(subject || `Inquiry from ${name}`);
-    const bodyParam = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
-    );
-    const mailtoUrl = `mailto:${emailAddress}?subject=${subjectParam}&body=${bodyParam}`;
-
-    window.setTimeout(() => {
-      window.location.href = mailtoUrl;
-      setStatusMessage(
-        'Your default email client has been opened with your message draft. If it did not launch, click "Copy Email" to message me directly!'
+    if (!FORM_ENDPOINT) {
+      // TODO: Replace fallback once hosted Web3Forms/Formspree endpoint is supplied in QUESTIONS.md
+      setIsSubmitting(true);
+      const mailtoUrl = getMailtoHref(
+        subject || `Inquiry from ${name}`,
+        `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
       );
+      window.setTimeout(() => {
+        window.location.href = mailtoUrl;
+        setStatusMessage(
+          'Your default email client has been opened with your draft message (hosted form relay pending endpoint configuration — or click "Copy Email").'
+        );
+        setIsSubmitting(false);
+      }, 220);
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const response = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          subject,
+          message,
+          botcheck: false,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error(`Form service returned HTTP ${response.status}`);
+      }
+      setStatusMessage('Message delivered cleanly. Krishna typically responds within 24 hours.');
+      setFormData({ name: '', email: '', subject: '', message: '', botcheck: '' });
+    } catch {
+      setErrorMessage('Hosted form delivery failed. Please use "Copy Email" or email directly.');
+    } finally {
       setIsSubmitting(false);
-    }, 220);
+    }
   };
 
   return (
     <section
       id="contact"
-      className="py-20 sm:py-28 bg-[var(--bg-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
+      className="py-20 sm:py-28 bg-[var(--bg-primary)]/82 relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
       <div
         className="absolute bottom-0 right-1/4 w-[500px] h-[300px] rounded-full blur-[140px] pointer-events-none opacity-20"
@@ -93,27 +153,24 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
         aria-hidden="true"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <Reveal motionLevel={motionLevel} className="space-y-3 mb-12 sm:mb-16 max-w-2xl">
           <span className="font-mono text-xs uppercase tracking-wider text-[var(--accent-ink)] font-semibold flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
-            08 // Initiate Contact
+            05 // Initiate Contact
           </span>
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] tracking-tight">
-            Let&apos;s Build Something Meaningful.
+            <SplitTextReveal text="Let's Build Something Meaningful." motionLevel={motionLevel} />
           </h2>
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-            Open to Software Engineering, Flutter/Mobile, and Full-Stack roles or technical collaborations.
+          <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+            Open to Software Engineering, AI Engineering, Flutter/Mobile, and Full-Stack roles or technical collaborations.
           </p>
         </Reveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-
           {/* Direct Channels Column (5 cols) */}
           <div className="lg:col-span-5 space-y-5">
-
             <div className="p-6 rounded-2xl glass-surface border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors space-y-4 glow-card">
               <div className="flex items-center justify-between">
                 <div className="p-2.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-[var(--accent-ink)]">
@@ -141,16 +198,11 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
 
               <div>
                 <span className="text-xs font-mono text-[var(--text-secondary)] block">Direct Electronic Mail</span>
-                <a
-                  href={`mailto:${emailAddress}`}
-                  className="text-sm sm:text-base font-bold text-[var(--text-primary)] hover:text-[var(--accent-ink)] transition-colors break-words inline-block max-w-full"
-                >
-                  {emailAddress}
-                </a>
+                <ObfuscatedEmail className="text-sm sm:text-base font-bold text-[var(--text-primary)] hover:text-[var(--accent-ink)] transition-colors break-words inline-block max-w-full" />
               </div>
 
-              <p className="text-xs text-[var(--text-secondary)]">
-                Typically responds within 24 hours for engineering roles and collaborations.
+              <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+                Direct inbox for engineering roles, consulting, and architecture inquiries.
               </p>
             </div>
 
@@ -199,7 +251,6 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
               </span>
               <ArrowUpRight className="w-4 h-4" />
             </a>
-
           </div>
 
           {/* Contact Form Column (7 cols) */}
@@ -208,12 +259,27 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
               <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)] mb-6">
                 <div>
                   <h3 className="font-display text-lg font-bold text-[var(--text-primary)]">Send a Direct Message</h3>
-                  <p className="text-xs text-[var(--text-secondary)] font-mono">Generates a pre-formatted email draft</p>
+                  <p className="text-xs text-[var(--text-secondary)] font-mono">
+                    {FORM_ENDPOINT ? 'Secured hosted form relay (honeypot protected)' : 'TODO: Hosted form key pending (opens email draft cleanly meanwhile)'}
+                  </p>
                 </div>
                 <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                {/* Honeypot anti-spam trap */}
+                <input
+                  id="contact-botcheck"
+                  type="text"
+                  name="botcheck"
+                  value={formData.botcheck}
+                  onChange={(e) => setFormData({ ...formData, botcheck: e.target.value })}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label htmlFor="contact-name" className="text-xs font-mono text-[var(--text-secondary)] block">
@@ -228,7 +294,7 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
                       placeholder="e.g. Alex Mercer"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] transition-colors"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-sm focus:outline-none focus:border-[var(--accent)] transition-colors"
                     />
                   </div>
 
@@ -245,7 +311,7 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
                       placeholder="name@company.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] transition-colors"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-sm focus:outline-none focus:border-[var(--accent)] transition-colors"
                     />
                   </div>
                 </div>
@@ -262,7 +328,7 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
                     placeholder="Project Inquiry / Job Opportunity / Collaboration"
                     value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] transition-colors"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-sm focus:outline-none focus:border-[var(--accent)] transition-colors"
                   />
                 </div>
 
@@ -275,10 +341,10 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
                     name="message"
                     required
                     rows={5}
-                    placeholder="Tell me about what you're building, the timeline, technical requirements, or role details..."
+                    placeholder="Tell me about what you're building, technical requirements, or role details..."
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
+                    className="w-full px-4 py-3 rounded-xl bg-[var(--bg-card-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-sm focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
                   />
                 </div>
 
@@ -299,7 +365,7 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
                   >
                     <p className="flex items-center gap-2 text-[var(--accent-ink)] font-semibold mb-1">
                       <Sparkles className="w-3.5 h-3.5" />
-                      Email Client Opened
+                      {FORM_ENDPOINT ? 'Message Sent' : 'Email Client Opened'}
                     </p>
                     {statusMessage}
                   </div>
@@ -312,17 +378,20 @@ export const Contact: React.FC<ContactProps> = ({ motionLevel }) => {
                     className="wave-target wave-accent-btn w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-bold transition-all shadow-glow hover:shadow-glow-lg cursor-pointer disabled:opacity-60"
                   >
                     {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                    <WaveText text={isSubmitting ? 'Opening Mail Client...' : 'Send Message via Email Client'} />
+                    <WaveText
+                      text={
+                        isSubmitting
+                          ? 'Sending...'
+                          : FORM_ENDPOINT
+                          ? 'Send Message'
+                          : 'Send Message via Email Client'
+                      }
+                    />
                   </button>
                 </Magnetic>
-
-                <p className="text-[11px] text-center font-mono text-[var(--text-secondary)] pt-1">
-                  Fallback notice: Directly drafts in your email client to ensure reliable delivery without silent form drop.
-                </p>
               </form>
             </div>
           </div>
-
         </div>
       </div>
     </section>

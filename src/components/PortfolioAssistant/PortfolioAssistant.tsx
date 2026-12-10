@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bot,
   X,
@@ -13,7 +12,6 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { retrievePortfolioAnswer } from '../../utils/portfolioRetrieval';
-import { SPRING_EASE } from '../Motion/MotionPrimitives';
 
 interface Message {
   id: number;
@@ -151,18 +149,13 @@ export const PortfolioAssistant: React.FC = () => {
 
   return (
     <div className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end max-w-[calc(100vw-1.5rem)]">
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 14, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.96 }}
-            transition={{ duration: 0.2, ease: SPRING_EASE }}
-            role="dialog"
-            id="portfolio-assistant-dialog"
-            aria-label="Portfolio AI Assistant"
-            className="mb-3 w-[calc(100vw-1.5rem)] sm:w-[400px] rounded-2xl bg-[var(--bg-card)] border border-[var(--border-strong)] shadow-2xl overflow-hidden flex flex-col"
-          >
+      {open && (
+        <div
+          role="dialog"
+          id="portfolio-assistant-dialog"
+          aria-label="Portfolio AI Assistant"
+          className="mb-3 w-[calc(100vw-1.5rem)] sm:w-[400px] rounded-2xl bg-[var(--bg-card)] border border-[var(--border-strong)] shadow-2xl overflow-hidden flex flex-col animate-modal-enter"
+        >
             {/* Header */}
             <div className="flex items-center justify-between gap-2 px-3.5 py-3 bg-[var(--bg-secondary)] border-b border-[var(--border-subtle)]">
               <div className="flex items-center gap-2 min-w-0">
@@ -327,6 +320,8 @@ export const PortfolioAssistant: React.FC = () => {
                   className="flex items-end gap-2 p-3 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]"
                 >
                   <textarea
+                    id="assistant-prompt"
+                    name="prompt"
                     ref={textareaRef}
                     rows={1}
                     value={input}
@@ -357,9 +352,8 @@ export const PortfolioAssistant: React.FC = () => {
                 </form>
               </>
             )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
 
       <button
         type="button"

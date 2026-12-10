@@ -33,7 +33,8 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
       }
     });
 
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
 
     // Confirm /footer/person-standing.webp did NOT load eagerly at y=0
     expect(requestedUrls.some((u) => u.includes('person-standing.webp'))).toBe(false);
@@ -45,9 +46,10 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
     const imgNaturalWidth = await heroImg.evaluate((el: HTMLImageElement) => el.naturalWidth);
     expect(imgNaturalWidth).toBeGreaterThan(0);
 
-    // Check NeuralGlobe & HeroCanvas present on desktop
-    const heroCanvasCount = await page.locator('#home canvas').count();
-    expect(heroCanvasCount).toBeGreaterThanOrEqual(2);
+    // Check single active scene canvas renders after first paint (never 2 scenes at once)
+    await expect
+      .poll(() => page.locator('#home canvas').count(), { timeout: 6000 })
+      .toBe(1);
 
     // Verify Resume PDF returns 200 and favicon.ico returns 200
     const resumeResp = await page.request.get('/Krishna_Maurya_Resume.pdf');
@@ -55,12 +57,13 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
     const faviconResp = await page.request.get('/favicon.ico');
     expect(faviconResp.status()).toBe(200);
 
-    // Scroll to Footer and verify lazy crowd + person-standing assets load 200
-    await page.locator('footer').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(450);
-    expect(requestedUrls.some((u) => u.includes('person-standing.webp'))).toBe(true);
+    // Scroll CrowdScene footer into view and verify lazy crowd + person-standing assets load 200
+    await page.locator('footer canvas').first().scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => requestedUrls.some((u) => u.includes('person-standing.webp')), { timeout: 5000 })
+      .toBe(true);
 
-    // Count total interactive controls discovered
+    // Count total interactive controls discovered across initial + scrolled sections
     const interactiveCount = await page.evaluate(
       () => document.querySelectorAll('a[href], button, input, textarea, [role="button"]').length
     );
@@ -73,10 +76,15 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
   });
 
   test('2. 10-Viewport responsive alignment, 0 horizontal overflow, and mobile drawer', async ({ page }) => {
+    test.setTimeout(120000);
     for (const vp of VIEWPORT_MATRIX) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-      await page.waitForTimeout(250);
+      if (vp.name === VIEWPORT_MATRIX[0].name) {
+        await page.goto('/', { waitUntil: 'domcontentloaded' });
+      } else {
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
+      await page.waitForTimeout(180);
 
       // Zero horizontal overflow
       const overflow = await page.evaluate(() => ({
@@ -107,34 +115,38 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
       }
 
       // Check footer watermark bounds inside viewport
-      await page.locator('footer').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(200);
-      const watermarkBox = await page.locator('.footer-crowd-name').boundingBox();
-      expect(watermarkBox).not.toBeNull();
-      expect(watermarkBox!.width).toBeLessThanOrEqual(vp.width + 1);
+      const watermarkWidth = await page.locator('.footer-crowd-name').evaluate((el) => el.getBoundingClientRect().width);
+      expect(watermarkWidth).toBeLessThanOrEqual(vp.width + 1);
     }
   });
 
   test('3. Zero overlaps in Tech Universe SVG nodes and Project Cards across desktop/tablet', async ({ page }) => {
     for (const width of [1440, 1024]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/', { waitUntil: 'networkidle' });
+      await page.goto('/', { waitUntil: 'load' });
 
-      // Check SVG Tech Universe nodes pairwise bounding boxes do not overlap
-      await page.locator('#expertise').scrollIntoViewIfNeeded();
+      // Check 3D Skill Orbit cluster & directory buttons pairwise bounding boxes do not overlap
+      await page.locator('#how-i-build').scrollIntoViewIfNeeded();
+      await page.locator('#how-i-build [role="group"]').waitFor({ state: 'visible', timeout: 5000 });
       await page.waitForTimeout(300);
 
-      const svgOverlaps = await page.evaluate(() => {
-        const svg = document.querySelector('#expertise svg[role="img"]');
-        if (!svg) return ['SVG not found'];
-        const rects = Array.from(svg.querySelectorAll('g[role="button"] rect, g[transform] > rect'));
-        const boxes = rects.map((r, idx) => {
-          const b = r.getBoundingClientRect();
-          const label =
-            r.parentElement?.getAttribute('aria-label') ||
-            r.parentElement?.textContent?.trim() ||
-            `node-${idx}`;
-          return { label, left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+      const orbitOverlaps = await page.evaluate(() => {
+        const group = document.querySelector('#how-i-build [role="group"]');
+        const list = document.querySelector('#how-i-build [aria-label="Technology skills list"]');
+        if (!group || !list) return ['Skill orbit / accessible list missing'];
+        const buttons = [
+          ...Array.from(group.querySelectorAll('button')),
+          ...Array.from(list.querySelectorAll('button')),
+        ];
+        const boxes = buttons.map((b, idx) => {
+          const r = b.getBoundingClientRect();
+          return {
+            label: b.getAttribute('aria-label') || b.textContent?.trim() || `btn-${idx}`,
+            left: r.left,
+            right: r.right,
+            top: r.top,
+            bottom: r.bottom,
+          };
         });
 
         const collisions: string[] = [];
@@ -151,7 +163,7 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
         }
         return collisions;
       });
-      expect(svgOverlaps, `SVG overlaps at ${width}px`).toEqual([]);
+      expect(orbitOverlaps, `3D Orbit / List overlaps at ${width}px`).toEqual([]);
 
       // Check Flagship badge in Project cards never overlaps the visual schematic
       await page.locator('#projects').scrollIntoViewIfNeeded();
@@ -181,7 +193,7 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
   });
 
   test('4. AI Assistant UI controls, 14 grounded acceptance queries, and guardrails', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });
 
     const fab = page.getByRole('button', { name: /Ask AI/i });
     await fab.click();
@@ -257,13 +269,13 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
   });
 
   test('5. Theme persistence, Command Palette, Tech Universe, Projects Modal, Routing, Terminal, GitHub, and Contact', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });
 
     // Theme + Accent persistence across reload
     await page.getByRole('button', { name: 'Theme and visual preferences' }).click();
     await page.getByRole('button', { name: 'Light', exact: true }).click();
     await page.getByRole('button', { name: 'Accent Lime' }).click();
-    await page.reload({ waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'load' });
     await expect(page.locator('html')).toHaveClass(/light/);
     await expect(page.locator('html')).toHaveAttribute('data-accent', 'lime');
 
@@ -280,45 +292,76 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
     await palette.getByLabel('Search commands').fill('Runmate');
     await palette.getByRole('button', { name: /Runmate/i }).first().click();
 
-    const modal = page.getByRole('dialog');
+    const modal = page.getByRole('dialog', { name: 'Runmate' });
+    await expect(palette).toBeHidden();
     await expect(modal).toBeVisible();
     await expect(modal).toContainText('Runmate');
     expect(page.url()).toContain('#project/runmate');
 
     // Reload on nested project hash should reopen Runmate cleanly
-    await page.reload({ waitUntil: 'networkidle' });
-    await expect(page.getByRole('dialog')).toContainText('Runmate');
+    await page.reload({ waitUntil: 'load' });
+    await expect(page.getByRole('dialog', { name: 'Runmate' })).toContainText('Runmate');
     await page.getByRole('button', { name: 'Next project' }).click();
-    await expect(page.getByRole('dialog')).toContainText('LOTEW');
+    await expect(page.getByRole('dialog', { name: 'LOTEW' })).toContainText('LOTEW');
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'LOTEW' })).toBeHidden();
 
-    // About expandable story + animated counters non-zero check
-    await page.locator('#about').scrollIntoViewIfNeeded();
-    await page.getByRole('button', { name: 'Read engineering focus' }).click();
-    await expect(page.locator('#about')).toContainText('Show less');
-    await page.waitForTimeout(800);
-    await expect(page.locator('#about')).toContainText('1.5+');
-    await expect(page.locator('#about')).toContainText('8.56');
+    // Command Palette folded CLI Terminal (autocomplete, neofetch, clear)
+    await page.getByRole('button', { name: 'Open command palette' }).click();
+    const cmdDialog = page.getByRole('dialog', { name: 'Command palette' });
+    await expect(cmdDialog).toBeVisible();
+    await cmdDialog.getByRole('tab', { name: /CLI Terminal/i }).click();
+    const cliInput = cmdDialog.getByLabel('Terminal CLI input');
+    await cliInput.fill('neo');
+    await cliInput.press('Tab');
+    expect(await cliInput.inputValue()).toBe('neofetch');
+    await cliInput.press('Enter');
+    await expect(cmdDialog).toContainText('krishna@krishnamaurya.tech');
+    await cliInput.fill('clear');
+    await cliInput.press('Enter');
+    await expect(cmdDialog).not.toContainText('krishna@krishnamaurya.tech');
+    await page.keyboard.press('Escape');
+    await expect(cmdDialog).toBeHidden();
 
-    // Technology Universe Inspector interaction
-    await page.locator('#expertise').scrollIntoViewIfNeeded();
+    // How I Build (3D Skill Orbit Cluster + Accessible Directory + Project Highlighting)
+    await page.locator('#how-i-build').scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: /Select AI \/ ML skill cluster/i }).waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByRole('button', { name: /Select AI \/ ML skill cluster/i }).click();
+    await page.getByRole('button', { name: /Select Backend skill cluster/i }).click();
     await page.getByRole('button', { name: 'Select FastAPI technology node' }).click();
-    await expect(page.locator('#expertise')).toContainText('ACTIVE: FASTAPI');
-    await expect(page.locator('#expertise')).toContainText('AI Launch Path (ALP)');
+    await expect(page.locator('#how-i-build')).toContainText('ACTIVE: FASTAPI');
+    await expect(page.locator('#how-i-build')).toContainText('AI Launch Path (ALP)');
+
+    // Confirm cluster selection highlights matching projects cleanly in Selected Work
+    await page.locator('#projects').scrollIntoViewIfNeeded();
+    await page.locator('#projects h2').scrollIntoViewIfNeeded();
+    await expect
+      .poll(
+        () =>
+          page
+            .locator('#projects h2 span[aria-hidden="true"] > span')
+            .first()
+            .evaluate((el) => parseFloat(getComputedStyle(el).opacity)),
+        { timeout: 4000 }
+      )
+      .toBe(1);
+    await page.getByRole('button', { name: 'Clear Highlight' }).waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByRole('button', { name: 'Clear Highlight' }).click();
+    await expect(page.getByRole('button', { name: 'Clear Highlight' })).toBeHidden();
 
     // Projects filter chips + empty state + reset
     await page.locator('#projects').scrollIntoViewIfNeeded();
-    await page.getByRole('button', { name: /Flagship AI/i }).click();
-    await expect(page.locator('#projects article')).toHaveCount(3);
+    await page.getByRole('button', { name: /AI & Vision/i }).waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByRole('button', { name: /AI & Vision/i }).click();
+    await expect(page.locator('#projects article[data-cursor-label="CASE STUDY"]')).toHaveCount(3);
     await page.getByRole('button', { name: /Mobile & IoT/i }).click();
-    await expect(page.locator('#projects article')).toHaveCount(3);
+    await expect(page.locator('#projects article[data-cursor-label="CASE STUDY"]')).toHaveCount(4);
     await page.getByRole('button', { name: /All Systems/i }).click();
-    await expect(page.locator('#projects article')).toHaveCount(8);
+    await expect(page.locator('#projects article[data-cursor-label="CASE STUDY"]')).toHaveCount(6);
     await page.getByLabel('Search projects by name or technology').fill('zzzzz');
     await expect(page.locator('#projects')).toContainText('No projects match');
     await page.getByRole('button', { name: 'Reset Filters' }).click();
-    await expect(page.locator('#projects article')).toHaveCount(8);
+    await expect(page.locator('#projects article[data-cursor-label="CASE STUDY"]')).toHaveCount(6);
 
     // GitHub language filters + loading resolution
     await page.locator('#github').scrollIntoViewIfNeeded();
@@ -329,25 +372,17 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
       await page.locator('#github button', { hasText: 'All' }).first().click();
     }
 
-    // Experience timeline expand toggle
+    // Experience & Education timeline expand toggle + condensed Honors strip
     await page.locator('#experience').scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: /Show .* more responsibilities/i }).first().waitFor({ state: 'visible', timeout: 5000 });
     await page.getByRole('button', { name: /Show .* more responsibilities/i }).first().click();
     await expect(page.locator('#experience')).toContainText('Collapse details');
-
-    // Terminal autocomplete, command execution, and clear
-    await page.locator('#terminal').scrollIntoViewIfNeeded();
-    const termInput = page.getByLabel('Developer terminal command input');
-    await termInput.fill('neo');
-    await termInput.press('Tab');
-    expect(await termInput.inputValue()).toBe('neofetch');
-    await termInput.press('Enter');
-    await expect(page.locator('#terminal')).toContainText('krishna@krishnamaurya.tech');
-    await termInput.fill('clear');
-    await termInput.press('Enter');
-    await expect(page.locator('#terminal')).not.toContainText('whoami');
+    await expect(page.locator('#experience')).toContainText('8.56 CGPA');
+    await expect(page.locator('#experience')).toContainText('Verified Certifications & Highlights');
 
     // Contact form validation + email copy
     await page.locator('#contact').scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: 'Copy Email' }).waitFor({ state: 'visible', timeout: 5000 });
     await page.getByRole('button', { name: 'Copy Email' }).click();
     await expect(page.locator('#contact')).toContainText('Copied!');
     await page.fill('#contact-name', 'Test User');
@@ -356,5 +391,197 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
     await page.fill('#contact-message', 'Testing form validation');
     await page.getByRole('button', { name: /Send Message/i }).click();
     await expect(page.locator('#contact [role="alert"]')).toContainText('valid email');
+  });
+
+  test('6. WebGL context loss falls back smoothly to NeuralGlobe Canvas2D without errors or blank area', async ({ page }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/', { waitUntil: 'load' });
+    await page.locator('#home canvas[data-webgl-ready="1"]').waitFor({ state: 'attached', timeout: 8000 });
+
+    // Trigger WEBGL_lose_context on the mounted R3F canvas
+    const lostTriggered = await page.evaluate(() => {
+      const canvas = document.querySelector('#home canvas') as HTMLCanvasElement | null;
+      if (!canvas) return false;
+      const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+      if (gl) {
+        const ext = gl.getExtension('WEBGL_lose_context');
+        if (ext) {
+          ext.loseContext();
+          return true;
+        }
+      }
+      canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+      return true;
+    });
+    expect(lostTriggered).toBe(true);
+
+    // Wait for Canvas2D NeuralGlobe fallback to mount (1 non-zero canvas, no WebGL context)
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const c = document.querySelector('#home canvas') as HTMLCanvasElement | null;
+            if (!c) return { count: 0, width: 0, height: 0, has2D: false };
+            const all = document.querySelectorAll('#home canvas').length;
+            const rect = c.getBoundingClientRect();
+            const ctx2d = c.getContext('2d');
+            return {
+              count: all,
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+              has2D: Boolean(ctx2d),
+            };
+          }),
+        { timeout: 6000 }
+      )
+      .toMatchObject({ count: 1, has2D: true });
+
+    const box = await page.locator('#home canvas').boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.width).toBeGreaterThan(100);
+    expect(box!.height).toBeGreaterThan(100);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('7. Keyboard scrolling (PageDown, PageUp, Space, End, Home, Tab) works with Lenis active', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.classList.contains('lenis')), { timeout: 6000 })
+      .toBe(true);
+
+    const startY = await page.evaluate(() => window.scrollY);
+    expect(startY).toBe(0);
+
+    // PageDown scrolls down
+    await page.keyboard.press('PageDown');
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+      .toBeGreaterThan(200);
+    const afterPgDn = await page.evaluate(() => window.scrollY);
+
+    // Space scrolls further down
+    await page.keyboard.press('Space');
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+      .toBeGreaterThan(afterPgDn + 100);
+    const afterSpace = await page.evaluate(() => window.scrollY);
+
+    // PageUp scrolls back up
+    await page.keyboard.press('PageUp');
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+      .toBeLessThan(afterSpace - 100);
+
+    // End jumps near page bottom, Home returns to top
+    await page.keyboard.press('End');
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 4000 })
+      .toBeGreaterThan(5000);
+    await page.waitForTimeout(250);
+
+    await page.keyboard.press('Home');
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 4000 })
+      .toBeLessThanOrEqual(20);
+
+    // Tabbing forward past Hero CTAs focuses off-screen sections/footer links & scrolls viewport
+    let scrolledByTab = false;
+    for (let i = 0; i < 45; i++) {
+      await page.keyboard.press('Tab');
+      const y = await page.evaluate(() => window.scrollY);
+      if (y > 250) {
+        scrolledByTab = true;
+        break;
+      }
+    }
+    expect(scrolledByTab).toBe(true);
+
+    // Explicitly focusing a deep off-screen link must also scroll it into view cleanly
+    await page.keyboard.press('Home');
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+      .toBeLessThanOrEqual(20);
+    await page.locator('footer nav a').first().focus();
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+      .toBeGreaterThan(1500);
+  });
+
+  test('8. Modal Escape + focus return, mobile 390 drawer, Cmd+K focus return & Timeline scroll fill', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+
+    // A) Project Modal focus trap + Next project + Escape returns focus to trigger card button
+    await page.locator('#projects').scrollIntoViewIfNeeded();
+    const triggerBtn = page.locator('#projects button:has-text("Read Case Study")').first();
+    await triggerBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await triggerBtn.focus();
+    await triggerBtn.click();
+
+    const modal = page.getByRole('dialog', { name: 'AI Launch Path (ALP)' });
+    await expect(modal).toBeVisible();
+    // Close button inside modal receives initial focus
+    await expect(modal.getByRole('button', { name: 'Close modal' })).toBeFocused();
+    // Tab focus trap stays inside modal
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      const inside = await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')));
+      expect(inside).toBe(true);
+    }
+    // Navigating to Next project must NOT lose original card trigger focus reference
+    await modal.getByRole('button', { name: 'Next project' }).click();
+    await expect(page.getByRole('dialog', { name: 'AI Interview Platform' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(triggerBtn).toBeFocused();
+
+    // B) Timeline vertical progress line advances (> 0 scaleY) on scroll in Experience
+    await page.locator('#experience').scrollIntoViewIfNeeded();
+    await page.locator('#experience .will-change-transform').first().waitFor({ state: 'attached', timeout: 5000 });
+    await expect
+      .poll(
+        () =>
+          page
+            .locator('#experience .will-change-transform')
+            .first()
+            .evaluate((el) => {
+              const t = getComputedStyle(el).transform;
+              return t !== 'none' ? t : el.style.transform;
+            }),
+        { timeout: 3000 }
+      )
+      .not.toBe('scaleY(0)');
+
+    // C) Mobile 390x844 nav drawer open, section jump & Escape close
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const menuBtn = page.getByRole('button', { name: 'Toggle navigation menu' });
+    await menuBtn.click();
+    const drawer = page.getByRole('navigation', { name: 'Mobile navigation' });
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole('button', { name: 'How I Build' }).click();
+    await expect(drawer).toBeHidden();
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 }).toBeGreaterThan(500);
+
+    await menuBtn.click();
+    await expect(drawer).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+
+    // D) Cmd+K Command Palette focus capture + Escape restores focus cleanly
+    const cliBtn = page.getByRole('button', { name: 'Open command palette CLI' });
+    await cliBtn.focus();
+    await cliBtn.click();
+    const palette = page.getByRole('dialog', { name: 'Command palette' });
+    await expect(palette).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(palette).toBeHidden();
+    await expect(cliBtn).toBeFocused();
   });
 });

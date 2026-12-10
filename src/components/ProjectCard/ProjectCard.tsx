@@ -11,6 +11,7 @@ interface ProjectCardProps {
   onSelect: (project: Project) => void;
   motionLevel?: MotionLevel;
   featuredWide?: boolean;
+  highlighted?: boolean;
 }
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({
@@ -18,13 +19,16 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   onSelect,
   motionLevel = 'full',
   featuredWide = false,
+  highlighted = false,
 }) => {
   return (
     <TiltCard motionLevel={motionLevel} className="h-full">
       <article
         data-cursor-label="CASE STUDY"
         className={`group relative h-full bg-[var(--bg-card)] rounded-2xl border overflow-hidden flex flex-col justify-between glow-card transition-all duration-300 ${
-          project.flagship
+          highlighted
+            ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/40 shadow-glow'
+            : project.flagship
             ? 'border-[var(--border-accent)] hover:shadow-glow'
             : 'border-[var(--border-subtle)] hover:border-[var(--border-accent)]'
         }`}
@@ -56,11 +60,17 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] inline-block" />
                 PROJECT {project.number}
               </span>
-              {project.flagship && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--accent-surface)] border border-[var(--border-accent)] text-[var(--accent-ink)] text-[10px] font-mono font-semibold">
-                  <Sparkles className="w-2.5 h-2.5" />
-                  Flagship
+              {project.statusBadge ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[10px] font-mono font-semibold">
+                  {project.statusBadge}
                 </span>
+              ) : (
+                project.flagship && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--accent-surface)] border border-[var(--border-accent)] text-[var(--accent-ink)] text-[10px] font-mono font-semibold">
+                    <Sparkles className="w-2.5 h-2.5" />
+                    Flagship
+                  </span>
+                )
               )}
             </div>
             <span className="text-[11px] text-[var(--text-secondary)] uppercase tracking-wider font-medium font-mono truncate max-w-full">
@@ -72,14 +82,24 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             <h3 className="font-display text-xl font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-ink)] transition-colors duration-300">
               {project.title}
             </h3>
-            <p className="text-xs text-[var(--accent-ink)] font-mono mt-1">
-              {project.tagline}
-            </p>
+            {project.role && (
+              <p className="text-xs text-[var(--accent-ink)] font-mono mt-1 font-medium">
+                Role: {project.role}
+              </p>
+            )}
           </div>
 
-          <p className="text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-3 flex-1">
-            {project.description}
-          </p>
+          <div className="space-y-2.5 flex-1">
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed line-clamp-2">
+              {project.problem}
+            </p>
+            {project.outcome && (
+              <p className="text-xs font-mono text-[var(--text-primary)] bg-[var(--bg-secondary)]/80 border border-[var(--border-subtle)] rounded-xl px-3 py-2 leading-snug">
+                <span className="text-[var(--accent-ink)] font-semibold">Outcome: </span>
+                {project.outcome}
+              </p>
+            )}
+          </div>
 
           {/* Tech Stack Chips */}
           <div className="flex flex-wrap gap-1.5">

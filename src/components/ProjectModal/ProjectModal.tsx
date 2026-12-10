@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Project } from '../../types';
 import { ProjectVisual } from '../ProjectCard/ProjectVisual';
 import {
@@ -15,7 +14,6 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
-import { SPRING_EASE } from '../Motion/MotionPrimitives';
 
 interface ProjectModalProps {
   project: Project | null;
@@ -32,8 +30,11 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
+  const isOpen = Boolean(project);
+
+  // Capture trigger focus strictly once on open and restore cleanly on close
   useEffect(() => {
-    if (!project) return;
+    if (!isOpen) return;
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
@@ -42,6 +43,19 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
     requestAnimationFrame(() => {
       closeButtonRef.current?.focus();
     });
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      previousFocusRef.current?.focus();
+    };
+  }, [isOpen]);
+
+  // Reset scroll to top inside modal & bind Escape + focus trap while open
+  useEffect(() => {
+    if (!isOpen) return;
+    if (dialogRef.current) {
+      dialogRef.current.scrollTop = 0;
+    }
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -68,13 +82,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
     };
 
     window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-      previousFocusRef.current?.focus();
-    };
-  }, [project, onClose]);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, project?.id, onClose]);
 
   if (!project) return null;
 
@@ -83,34 +92,34 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   const infraLayer = project.technologies.slice(5);
 
   return (
-    <AnimatePresence>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto md:backdrop-blur-md"
+      style={{ backgroundColor: 'var(--modal-backdrop)' }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="project-modal-title"
+    >
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto backdrop-blur-xl"
-        style={{ backgroundColor: 'var(--modal-backdrop)' }}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="project-modal-title"
-      >
-        <div
-          className="fixed inset-0 -z-10"
-          onClick={onClose}
-          aria-hidden="true"
-        />
+        className="fixed inset-0 -z-10"
+        onClick={onClose}
+        aria-hidden="true"
+      />
 
-        <motion.div
-          ref={dialogRef}
-          initial={{ opacity: 0, y: 16, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 12, scale: 0.97 }}
-          transition={{ duration: 0.28, ease: SPRING_EASE }}
-          className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-[var(--bg-card)] border border-[var(--border-strong)] rounded-2xl sm:rounded-3xl shadow-2xl text-left"
-        >
+      <div
+        ref={dialogRef}
+        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-[var(--bg-card)] border border-[var(--border-strong)] rounded-2xl sm:rounded-3xl shadow-2xl text-left animate-modal-enter"
+      >
           {/* Sticky Header */}
           <div className="sticky top-0 z-20 flex items-center justify-between gap-3 p-5 sm:p-6 bg-[var(--bg-card)]/95 backdrop-blur-md border-b border-[var(--border-subtle)]">
             <div className="flex items-center gap-3 min-w-0">
               <span className="font-mono text-xs px-2.5 py-1 rounded-md bg-[var(--accent-surface)] border border-[var(--border-accent)] text-[var(--accent-ink)] font-semibold shrink-0">
                 PROJECT {project.number}
               </span>
+              {project.statusBadge && (
+                <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 font-semibold shrink-0">
+                  {project.statusBadge}
+                </span>
+              )}
               <div className="min-w-0">
                 <h2
                   id="project-modal-title"
@@ -179,7 +188,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
             <div className="p-4 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] flex items-start gap-3">
               <Sparkles className="w-5 h-5 text-[var(--accent-ink)] shrink-0 mt-0.5" />
-              <p className="text-sm sm:text-base text-[var(--text-primary)] leading-relaxed">
+              <p className="text-base text-[var(--text-primary)] leading-relaxed">
                 {project.overview}
               </p>
             </div>
@@ -187,21 +196,21 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             {/* Problem & Solution */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="p-5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] space-y-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1.5">
+                <span className="text-xs font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400" />
                   Technical Challenge
                 </span>
-                <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                <p className="text-base text-[var(--text-secondary)] leading-relaxed">
                   {project.problem}
                 </p>
               </div>
 
               <div className="p-5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] space-y-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-ink)] font-semibold flex items-center gap-1.5">
+                <span className="text-xs font-mono uppercase tracking-wider text-[var(--accent-ink)] font-semibold flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
                   Engineering Solution
                 </span>
-                <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                <p className="text-base text-[var(--text-secondary)] leading-relaxed">
                   {project.solution}
                 </p>
               </div>
@@ -328,8 +337,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
               </button>
             </div>
           </div>
-        </motion.div>
       </div>
-    </AnimatePresence>
+    </div>
   );
 };

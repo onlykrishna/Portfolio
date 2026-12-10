@@ -70,44 +70,42 @@
 - Technologies: Flutter, Dart, Dart FFI, llama.cpp, GGUF, ObjectBox, YOLOv8, Google ML Kit
 - [GitHub Repository](https://github.com/onlykrishna/local_llms)
 
-### 04. Dhun Musicals (E-Commerce & Music Education Platform)
+### C1. Dhun Musicals (E-Commerce & Music Education Platform)
 - Summary: A live e-commerce platform and learning management ecosystem for concert-quality Indian bamboo flutes tuned to 440Hz, featuring audio scales, interactive course enrollments, and global shipping.
 - Architecture: Built with modern full-stack web standards, CDN-cached media assets for instant audio sample streaming, secure payment webhooks, and structured schema markup for rich e-commerce Google search snippets.
 - Technologies: React.js, TypeScript, Node.js, Tailwind CSS, Payment Gateway, Web Audio APIs, SEO Architecture
 - [Live Platform](https://dhunmusicals.com/)
 
-### 05. Scalvicon (Digital Engineering & Web Solutions)
-- Summary: A digital engineering agency platform delivering high-performance, conversion-focused, and SEO-optimized web solutions for growing businesses and enterprises.
+### C2. Scalvicon (Digital Engineering & Web Solutions)
+- Summary: A digital engineering agency platform delivering performance-focused, SEO-optimized web solutions for growing businesses and enterprises.
 - Architecture: Built with modern component architectures, utility-first styling with Tailwind CSS, pre-rendered static assets, and edge deployment for worldwide low-latency delivery.
 - Technologies: React.js, TypeScript, Tailwind CSS, Vite, Technical SEO, Performance Optimization
 - [Live Platform](https://scalvicon.in/)
 
-### 06. Lollipop (Hyperlocal Social & Event Discovery)
+### 04. Lollipop (Hyperlocal Social & Event Discovery)
 - Summary: A cross-platform social application for discovering nearby events, participating in interest-based communities, and interacting with local creators.
 - Architecture: Flutter frontend with Clean Architecture principles. Firebase Cloud Firestore powers the real-time database with Geoflutterfire index hashes. Cloud Functions handle notifications and scheduled event status changes.
 - Technologies: Flutter, Dart, Firebase Firestore, Cloud Functions, Google Maps API, Geoflutterfire, GetX
 - [Google Play Store](https://play.google.com/store/apps/details?id=com.lollipop.mobile&pli=1)
 
-### 07. Runmate (Social Running & Matchmaking)
+### 05. Runmate (Social Running & Matchmaking)
 - Summary: A social fitness application connecting runners through location-based matching, scheduled workout sessions, and interactive group activities.
 - Architecture: Flutter mobile client communicating over HTTPS REST and Socket.IO to an Express.js backend hosted on AWS. MongoDB with 2dsphere indexes handles geospatial radius calculations.
 - Technologies: Flutter, Dart, Node.js, Express.js, MongoDB, Socket.IO, AWS, Google Maps
 - [Google Play Store](https://play.google.com/store/apps/details?id=com.run.mate.app)
 
-### 08. LOTEW (IoT & Biometric Monitoring)
+### 06. LOTEW (IoT & Biometric Monitoring)
 - Summary: A wearable-integrated platform for collecting, processing, and monitoring athlete biometric and motion data in high-performance environments.
 - Architecture: BLE streams from Polar wearable sensors are decoded on the Flutter mobile client, buffered locally during offline intervals, and synced over HTTPS to a FastAPI backend backed by PostgreSQL and containerized via Docker.
 - Technologies: Flutter, Python, FastAPI, Polar BLE SDK, PostgreSQL, Docker, Time-Series Analytics
-- [GitHub Repository](https://github.com/onlykrishna)
 
 ## Technical Skills & Programming Languages
 - Languages: Dart (Flutter mobile & Dart FFI native C++ bindings) | Python (FastAPI microservices, Celery, NLP & AI pipelines) | TypeScript (React.js, Next.js, Node.js type-safe web apps) | JavaScript (ES2020+, WebSockets, Web Audio APIs) | C++ (HackerRank 5-Star Gold proficiency, algorithms & STL) | SQL (PostgreSQL, MySQL, SQLAlchemy schemas & migrations) | HTML5 & CSS3 (Tailwind CSS)
-- **Artificial Intelligence & ML:** LLMs & Prompt Engineering, RAG Architectures, OpenAI API, Gemini Models, Ollama & llama.cpp, STT & Neural TTS, MediaPipe Vision, YOLOv8 Edge Detection, GGUF Quantization
-- **Mobile Engineering:** Flutter, Dart, Android SDK, iOS Development, Clean Architecture, BLoC & Cubit, GetX Pattern, Bluetooth Low Energy (BLE), Dart FFI (C++ Bridge)
-- **Backend Engineering:** Python, FastAPI, Node.js, Express.js, RESTful APIs, WebSockets, Socket.IO, Celery Workers
-- **Frontend Engineering:** React.js, TypeScript, Vite, Tailwind CSS, HTML5 & CSS3, Bootstrap, Framer Motion
-- **Databases & Cloud:** PostgreSQL, MongoDB, Firebase Firestore, Redis Caching, ObjectBox (Embedded Vector), Qdrant (Vector DB), Supabase, AWS Cloud (EC2, S3), MySQL
-- **Tools & DevOps:** Docker, Git & GitHub, Postman API Testing, SQLAlchemy ORM, Alembic Migrations, Linux / macOS Shell
+- **AI / ML:** LLMs & Prompt Guardrails, RAG Architectures, OpenAI & Gemini APIs, Ollama & llama.cpp, Deepgram STT & Edge TTS, MediaPipe & YOLOv8 Vision
+- **Mobile:** Flutter, Dart & Dart FFI, Clean Architecture, BLoC, Cubit & GetX, Bluetooth Low Energy (BLE)
+- **Backend:** Python & FastAPI, Node.js & Express.js, WebSockets & Socket.IO, Celery Workers, RESTful APIs & JWT Auth
+- **Data / Infra:** PostgreSQL & Supabase, MongoDB ($geoNear), Firebase & Cloud Functions, Qdrant & ObjectBox Vectors, Redis, Docker & AWS EC2
+- **Frontend:** React.js, TypeScript, JavaScript (ES2020+), Tailwind CSS, Vite & Git Workflows
 
 ## Honors & Certifications
 - **NPTEL Elite Certification - Internet of Things** (IIT Kharagpur (NPTEL), 2023) - Awarded Elite grade certification covering sensor networks, IoT communication protocols (MQTT, CoAP), embedded microcontroller architectures, and edge data processing.

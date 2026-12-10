@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useScrollProgress } from '../../hooks/useScrollProgress';
 import {
   AccentColor,
@@ -22,7 +21,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { WaveText } from '../WaveText/WaveText';
-import { SPRING_EASE } from '../Motion/MotionPrimitives';
+import { requestMountSection } from '../Common/LazySection';
 
 interface NavbarProps {
   activeSection: string;
@@ -34,15 +33,16 @@ interface NavbarProps {
   motionLevel: MotionLevel;
   onSetMotionLevel: (level: MotionLevel) => void;
   onOpenCommandPalette: () => void;
+  onPrefetchCommandPalette?: () => void;
+  onNavigate?: (sectionId: string) => void;
 }
 
 const NAV_LINKS = [
   { id: 'home', label: 'Home' },
-  { id: 'about', label: 'About' },
-  { id: 'expertise', label: 'Universe' },
-  { id: 'projects', label: 'Projects' },
+  { id: 'projects', label: 'Work' },
+  { id: 'how-i-build', label: 'How I Build' },
   { id: 'experience', label: 'Experience' },
-  { id: 'terminal', label: 'Terminal' },
+  { id: 'github', label: 'Open Source' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -64,6 +64,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   motionLevel,
   onSetMotionLevel,
   onOpenCommandPalette,
+  onPrefetchCommandPalette,
+  onNavigate,
 }) => {
   const scrollProgress = useScrollProgress();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -99,25 +101,33 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const scrollTo = (id: string) => {
     setIsMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      const offset = 88;
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = element.getBoundingClientRect().top;
-      window.scrollTo({
-        top: id === 'home' ? 0 : elementRect - bodyRect - offset,
-        behavior: 'smooth',
-      });
+    if (onNavigate) {
+      onNavigate(id);
+      return;
     }
+    requestMountSection(id);
+    window.requestAnimationFrame(() => {
+      const element = document.getElementById(id);
+      if (element) {
+        const offset = 88;
+        const bodyRect = document.body.getBoundingClientRect().top;
+        const elementRect = element.getBoundingClientRect().top;
+        window.scrollTo({
+          top: id === 'home' ? 0 : elementRect - bodyRect - offset,
+          behavior: 'smooth',
+        });
+      }
+    });
   };
 
   return (
     <>
-      {/* Top Scroll Progress Bar */}
+      {/* Top Scroll Progress Bar (GPU composite scaleX) */}
       <div
-        className="fixed top-0 left-0 h-[2px] z-[100] transition-all duration-150 pointer-events-none"
+        id="scroll-progress-bar"
+        className="fixed top-0 left-0 right-0 h-[2px] z-[100] pointer-events-none origin-left will-change-transform"
         style={{
-          width: `${scrollProgress}%`,
+          transform: `scaleX(${Math.max(0, Math.min(1, scrollProgress / 100))})`,
           background: 'linear-gradient(90deg, var(--accent), var(--accent-2))',
         }}
         aria-hidden="true"
@@ -128,7 +138,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           isScrolled ? 'py-2.5 sm:py-3' : 'py-4 sm:py-5'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+        <div className="max-w-[1200px] mx-auto px-2.5 sm:px-6 lg:px-8">
           <div
             className={`flex items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-2xl transition-all duration-300 ${
               isScrolled
@@ -143,7 +153,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 e.preventDefault();
                 scrollTo('home');
               }}
-              className="group flex items-center gap-2 sm:gap-2.5 cursor-pointer select-none min-w-0 shrink"
+              className="group flex items-center gap-2 sm:gap-2.5 cursor-pointer select-none min-w-0 shrink sm:shrink-0"
             >
               <div className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] group-hover:border-[var(--border-accent)] transition-all shadow-sm shrink-0">
                 <span className="font-mono text-[11px] sm:text-xs font-bold text-[var(--accent-ink)]">KM</span>
@@ -179,10 +189,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }`}
                   >
                     {isActive && (
-                      <motion.span
-                        layoutId="nav-active-pill"
-                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                        className="absolute inset-0 rounded-full bg-[var(--accent)] shadow-glow-sm -z-10"
+                      <span
+                        className="absolute inset-0 rounded-full bg-[var(--accent)] shadow-glow-sm -z-10 transition-opacity duration-200"
+                        aria-hidden="true"
                       />
                     )}
                     <span className="relative z-10">{link.label}</span>
@@ -193,17 +202,21 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Right Controls */}
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              {/* Command Palette Button */}
+              {/* Command Palette / Mobile CLI Button */}
               <button
                 type="button"
                 onClick={onOpenCommandPalette}
+                onMouseEnter={onPrefetchCommandPalette}
+                onFocus={onPrefetchCommandPalette}
+                onTouchStart={onPrefetchCommandPalette}
                 data-cursor-label="CMD+K"
-                className="inline-flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-2 rounded-xl text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent-ink)] bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors"
-                aria-label="Open command palette"
-                title="Command Palette (Ctrl/Cmd + K)"
+                className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent-ink)] bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors"
+                aria-label="Open command palette CLI"
+                title="Command Palette & CLI (Ctrl/Cmd + K)"
               >
-                <Command className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline text-[11px]">K</span>
+                <Command className="w-3.5 h-3.5 shrink-0" />
+                <span className="text-[11px] font-semibold">CLI</span>
+                <span className="hidden sm:inline text-[11px] opacity-75" aria-hidden="true">⌘K</span>
               </button>
 
               {/* Theme & Visual Preferences Popover */}
@@ -219,15 +232,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <SlidersHorizontal className="w-4 h-4" />
                 </button>
 
-                <AnimatePresence>
-                  {isPrefsOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                      transition={{ duration: 0.2, ease: SPRING_EASE }}
-                      className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-1.5rem))] p-4 rounded-2xl glass-surface border border-[var(--border-strong)] shadow-2xl space-y-4 z-50"
-                    >
+                {isPrefsOpen && (
+                  <div className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-1.5rem))] p-4 rounded-2xl glass-surface border border-[var(--border-strong)] shadow-2xl space-y-4 z-50 animate-modal-enter">
                       <div className="space-y-2">
                         <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold block">
                           Theme Mode
@@ -308,9 +314,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                           ))}
                         </div>
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                  </div>
+                )}
               </div>
 
               {/* Quick Theme Toggle */}
@@ -381,17 +386,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Mobile & Tablet Navigation Drawer */}
-          <AnimatePresence>
-            {isMobileMenuOpen && (
-              <motion.nav
-                id="mobile-nav-drawer"
-                aria-label="Mobile navigation"
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.22, ease: SPRING_EASE }}
-                className="xl:hidden mt-2 p-4 rounded-2xl glass-surface border border-[var(--border-subtle)] shadow-2xl space-y-3"
-              >
+          {isMobileMenuOpen && (
+            <nav
+              id="mobile-nav-drawer"
+              aria-label="Mobile navigation"
+              className="xl:hidden mt-2 p-4 rounded-2xl glass-surface border border-[var(--border-subtle)] shadow-2xl space-y-3 animate-modal-enter"
+            >
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {NAV_LINKS.map((link) => {
                     const isActive = activeSection === link.id;
@@ -430,9 +430,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <ArrowUpRight className="w-4 h-4" />
                   </button>
                 </div>
-              </motion.nav>
-            )}
-          </AnimatePresence>
+            </nav>
+          )}
         </div>
       </header>
     </>

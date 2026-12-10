@@ -1,5 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import {
   ArrowDown,
   Download,
@@ -13,74 +12,107 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { WaveText } from '../../components/WaveText/WaveText';
-import { HeroCanvas } from '../../components/HeroCanvas/HeroCanvas';
-import { Magnetic, SPRING_EASE } from '../../components/Motion/MotionPrimitives';
+import { Magnetic } from '../../components/Motion/MotionPrimitives';
 import { AccentColor, MotionLevel, ResolvedTheme } from '../../hooks/useTheme';
+import { getMailtoHref } from '../../utils/contactInfo';
+import { requestMountSection } from '../../components/Common/LazySection';
+import { afterLoadIdle, isConstrainedConnection } from '../../utils/networkHints';
 
+const HeroScene3D = lazy(() => import('../../components/HeroScene3D/HeroScene3D'));
 const NeuralGlobe = lazy(() => import('../../components/ThreeGlobe/NeuralGlobe'));
 
 interface HeroProps {
   theme: ResolvedTheme;
   accent: AccentColor;
   motionLevel: MotionLevel;
+  onOpenTerminal?: () => void;
+  onPrefetchCommandPalette?: () => void;
+  onNavigate?: (id: string) => void;
 }
 
 const ROTATING_TITLES = [
-  'Software Engineer',
-  'Flutter & Mobile Architect',
-  'Full-Stack TypeScript Developer',
-  'On-Device AI & RAG Engineer',
+  'AI & LLM Systems Engineer',
+  'On-Device RAG & Voice Architect',
+  'Flutter & Full-Stack Engineer',
+  'Associate Software Engineer',
 ];
 
 const STACK_PILLS = [
-  'Flutter & Dart',
-  'React / TypeScript',
-  'FastAPI & Python',
   'LLMs & Local RAG',
+  'FastAPI & Python',
+  'Flutter & Dart FFI',
+  'React / Node.js',
 ];
 
-export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
+export const Hero: React.FC<HeroProps> = ({
+  theme,
+  accent,
+  motionLevel,
+  onOpenTerminal,
+  onPrefetchCommandPalette,
+  onNavigate,
+}) => {
   const [roleIndex, setRoleIndex] = useState(0);
-  const [enable3D, setEnable3D] = useState(false);
+  const [postLoadReady, setPostLoadReady] = useState(false);
+  const [webglFailed, setWebglFailed] = useState(false);
+  const [constrainedNet] = useState(() => isConstrainedConnection());
+  const [prefersReducedMedia, setPrefersReducedMedia] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
 
   useEffect(() => {
-    if (motionLevel === 'minimal') return;
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMedia(e.matches);
+    setPrefersReducedMedia(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Defer 3D / fallback chunk load until after window.load + requestIdleCallback
+  useEffect(() => {
+    return afterLoadIdle(() => setPostLoadReady(true), 450);
+  }, []);
+
+  useEffect(() => {
+    if (motionLevel === 'minimal' || prefersReducedMedia) return;
     const id = window.setInterval(() => {
       setRoleIndex((prev) => (prev + 1) % ROTATING_TITLES.length);
     }, 3200);
     return () => window.clearInterval(id);
-  }, [motionLevel]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const check = () => {
-      setEnable3D(window.innerWidth >= 768 && motionLevel === 'full');
-    };
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, [motionLevel]);
+  }, [motionLevel, prefersReducedMedia]);
 
   const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const offset = 88;
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = el.getBoundingClientRect().top;
-      window.scrollTo({ top: elementRect - bodyRect - offset, behavior: 'smooth' });
+    if (onNavigate) {
+      onNavigate(id);
+      return;
     }
+    requestMountSection(id);
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        const offset = 88;
+        const bodyRect = document.body.getBoundingClientRect().top;
+        const elementRect = el.getBoundingClientRect().top;
+        window.scrollTo({ top: elementRect - bodyRect - offset, behavior: 'smooth' });
+      }
+    });
   };
 
-  const nameChars = 'Krishna Maurya'.split('');
+  const handleWebGLFallback = useCallback(() => setWebglFailed(true), []);
+
+  const useStaticOrFallback =
+    prefersReducedMedia || motionLevel === 'minimal' || webglFailed || constrainedNet;
 
   return (
     <section
       id="home"
       className="relative min-h-screen flex flex-col justify-between pt-24 sm:pt-28 pb-12 overflow-hidden bg-[var(--bg-primary)] transition-colors duration-300"
     >
-      {/* Animated Grid + Particle Network */}
+      {/* Ambient Grid */}
       <div className="absolute inset-0 bg-grid-pattern opacity-70 pointer-events-none" aria-hidden="true" />
-      <HeroCanvas theme={theme} accent={accent} motionLevel={motionLevel} />
 
       {/* Subtle Ambient Auras */}
       <div
@@ -94,104 +126,87 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
         aria-hidden="true"
       />
 
-      {/* Lazy-loaded Interactive 3D Neural Globe (Desktop + Full Motion) */}
-      {enable3D && (
-        <div
-          className="hidden xl:block absolute right-4 top-20 w-[380px] h-[380px] opacity-40 pointer-events-none z-0"
-          aria-hidden="true"
-        >
-          <Suspense fallback={null}>
-            <NeuralGlobe theme={theme} accent={accent} />
-          </Suspense>
-        </div>
+      {/* Single Post-Load-Idle Background Scene (Never runs two scenes simultaneously) */}
+      {postLoadReady && (
+        <Suspense fallback={null}>
+          {useStaticOrFallback ? (
+            <div
+              className="fixed inset-y-0 right-0 w-full xl:w-[540px] opacity-35 pointer-events-none z-0 flex items-center justify-center"
+              aria-hidden="true"
+            >
+              <NeuralGlobe
+                theme={theme}
+                accent={accent}
+                staticOnly={prefersReducedMedia || motionLevel === 'minimal' || constrainedNet}
+              />
+            </div>
+          ) : (
+            <HeroScene3D
+              theme={theme}
+              accent={accent}
+              onFallback={handleWebGLFallback}
+            />
+          )}
+        </Suspense>
       )}
 
       {/* Main Content Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full my-auto py-6">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full my-auto py-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
-          {/* Left Column: Cinematic Identity & CTAs (7 cols) */}
+          {/* Left Column: AI-First Identity & CTAs (7 cols) */}
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
             {/* Live Status Pill */}
-            <motion.div
-              initial={motionLevel === 'minimal' ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: SPRING_EASE }}
-              className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-surface border border-[var(--border-subtle)] shadow-sm"
-            >
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-surface border border-[var(--border-subtle)] shadow-sm">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent)]" />
               </span>
               <span className="text-xs font-mono text-[var(--text-primary)] tracking-wide font-medium">
-                Associate Software Engineer · Aeologic Technologies
+                AI &amp; Software Engineer · Aeologic Technologies
               </span>
-            </motion.div>
+            </div>
 
-            {/* Single Semantic H1 with Character Reveal + Animated Gradient */}
+            {/* Single Semantic H1 with Gradient Reveal */}
             <div className="space-y-3">
               <p className="text-xs sm:text-sm font-mono uppercase tracking-[0.22em] text-[var(--accent-ink)] font-semibold">
-                // Building Intelligent Digital Products
+                // AI Engineering · End-to-End Delivery
               </p>
 
               <h1 className="font-display text-[clamp(2.25rem,7vw,4.5rem)] font-bold tracking-tight leading-[1.04]">
-                <span className="sr-only">Krishna Maurya</span>
-                <span aria-hidden="true" className="inline-flex flex-wrap justify-center lg:justify-start">
-                  {nameChars.map((ch, idx) => (
-                    <motion.span
-                      key={idx}
-                      initial={motionLevel === 'full' ? { opacity: 0, y: 14 } : false}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.35,
-                        delay: motionLevel === 'full' ? idx * 0.02 : 0,
-                        ease: SPRING_EASE,
-                      }}
-                      className="animate-gradient-text inline-block"
-                    >
-                      {ch === ' ' ? '\u00A0' : ch}
-                    </motion.span>
-                  ))}
-                </span>
+                <span className="animate-gradient-text">Krishna Maurya</span>
               </h1>
 
               {/* Dynamic Rotating Role Subtitle */}
               <div className="min-h-[2.75rem] flex items-center justify-center lg:justify-start">
                 <span className="font-mono text-sm sm:text-lg text-[var(--accent-ink)] mr-2 font-bold shrink-0">&gt;</span>
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={ROTATING_TITLES[roleIndex]}
-                    initial={motionLevel === 'minimal' ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.28, ease: SPRING_EASE }}
-                    className="font-mono text-[clamp(0.875rem,3vw,1.25rem)] font-semibold text-[var(--text-primary)] leading-snug"
-                  >
-                    {ROTATING_TITLES[roleIndex]}
-                  </motion.span>
-                </AnimatePresence>
+                <span
+                  key={ROTATING_TITLES[roleIndex]}
+                  className="font-mono text-[clamp(0.875rem,3vw,1.25rem)] font-semibold text-[var(--text-primary)] leading-snug animate-modal-enter"
+                >
+                  {ROTATING_TITLES[roleIndex]}
+                </span>
                 <span className="inline-block w-2 h-4 sm:h-5 bg-[var(--accent)] animate-pulse ml-1.5 shrink-0" aria-hidden="true" />
               </div>
             </div>
 
-            {/* Concise Immediate Identity Summary */}
-            <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-              Engineering production cross-platform <strong className="text-[var(--text-primary)]">Flutter</strong> apps,{' '}
-              <strong className="text-[var(--text-primary)]">on-device AI &amp; RAG</strong> pipelines, and scalable{' '}
-              <strong className="text-[var(--text-primary)]">FastAPI / React / Node.js</strong> architectures.
+            {/* Concise AI-First Identity Summary (<= 2 lines, >= 16px body) */}
+            <p className="text-base text-[var(--text-secondary)] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Building <strong className="text-[var(--text-primary)]">LLM &amp; RAG products</strong> end to end—pairing AI pipelines with{' '}
+              <strong className="text-[var(--text-primary)]">Flutter</strong> apps and <strong className="text-[var(--text-primary)]">FastAPI / Node.js</strong> backends.
             </p>
 
-            {/* Primary Magnetic CTAs */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 pt-1">
+            {/* Primary Dual CTAs */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
               <Magnetic motionLevel={motionLevel}>
                 <button
                   type="button"
                   onClick={() => scrollTo('projects')}
-                  data-cursor-label="EXPLORE"
-                  className="wave-target wave-accent-btn group inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[var(--accent)] text-[var(--accent-contrast)] text-xs sm:text-sm font-bold transition-all shadow-glow hover:shadow-glow-lg"
+                  data-cursor-label="WORK"
+                  className="wave-target wave-accent-btn group inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-bold transition-all shadow-glow hover:shadow-glow-lg"
                 >
                   <Sparkles className="w-4 h-4" />
-                  <WaveText text="Explore My Work" />
+                  <WaveText text="View Work" />
                   <ArrowDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
                 </button>
               </Magnetic>
@@ -201,74 +216,65 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
                   href="/Krishna_Maurya_Resume.pdf"
                   download="Krishna_Maurya_Resume.pdf"
                   data-cursor-label="PDF"
-                  className="wave-target inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-2xl glass-surface text-[var(--text-primary)] text-xs sm:text-sm font-semibold border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-all shadow-sm"
+                  className="wave-target inline-flex items-center gap-2 px-5 py-3 rounded-2xl glass-surface text-[var(--text-primary)] text-sm font-semibold border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-all shadow-sm"
                 >
                   <Download className="w-4 h-4 text-[var(--accent-ink)]" />
                   <WaveText text="Download Resume" />
                 </a>
               </Magnetic>
-
-              <Magnetic motionLevel={motionLevel}>
-                <button
-                  type="button"
-                  onClick={() => scrollTo('contact')}
-                  data-cursor-label="CONNECT"
-                  className="wave-target inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-2xl bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs sm:text-sm font-medium border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors"
-                >
-                  <WaveText text="Contact Me" />
-                </button>
-              </Magnetic>
             </div>
 
-            {/* Quick Links & Keyboard Hint */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2 text-xs font-mono text-[var(--text-secondary)]">
+            {/* Quick Utility Links */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2 pt-1 text-xs font-mono text-[var(--text-secondary)]">
+              <button
+                type="button"
+                onClick={() => scrollTo('contact')}
+                className="inline-flex items-center gap-1.5 text-[var(--text-primary)] hover:text-[var(--accent-ink)] transition-colors font-semibold"
+              >
+                <Mail className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
+                <span>Contact Me</span>
+              </button>
               <a
                 href="https://github.com/onlykrishna"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
               >
-                <Github className="w-4 h-4" />
+                <Github className="w-3.5 h-3.5" />
                 <span>GitHub</span>
               </a>
-              <span className="text-[var(--border-strong)]">•</span>
               <a
                 href="https://www.linkedin.com/in/krishna-maurya-77650a22b/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
               >
-                <Linkedin className="w-4 h-4" />
+                <Linkedin className="w-3.5 h-3.5" />
                 <span>LinkedIn</span>
               </a>
-              <span className="text-[var(--border-strong)]">•</span>
               <a
-                href="mailto:krishnamaurya2204@gmail.com"
+                href={getMailtoHref()}
                 className="flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
               >
-                <Mail className="w-4 h-4" />
-                <span>Email</span>
+                <span>Direct Email</span>
               </a>
-              <span className="hidden sm:inline text-[var(--border-strong)]">•</span>
               <button
                 type="button"
-                onClick={() => scrollTo('terminal')}
-                className="hidden sm:inline-flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
+                onClick={() => (onOpenTerminal ? onOpenTerminal() : scrollTo('contact'))}
+                onMouseEnter={onPrefetchCommandPalette}
+                onFocus={onPrefetchCommandPalette}
+                onTouchStart={onPrefetchCommandPalette}
+                className="inline-flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
               >
                 <TerminalIcon className="w-3.5 h-3.5" />
-                <span>Interactive CLI</span>
+                <span>CLI (⌘K)</span>
               </button>
             </div>
           </div>
 
           {/* Right Column: Layered Glass Portrait & Docked Stack Matrix (5 cols) */}
           <div className="lg:col-span-5 flex flex-col items-center">
-            <motion.div
-              initial={motionLevel === 'minimal' ? false : { opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.45, delay: 0.08, ease: SPRING_EASE }}
-              className="relative w-full max-w-[320px] sm:max-w-[340px]"
-            >
+            <div className="relative w-full max-w-[320px] sm:max-w-[340px]">
               {/* Subtle Glowing Ring */}
               <div
                 className="absolute -inset-2 rounded-[2rem] opacity-30 blur-2xl pointer-events-none"
@@ -279,18 +285,19 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
               {/* Glass Portrait Card */}
               <div className="relative rounded-3xl p-3 glass-surface border border-[var(--border-accent)] shadow-2xl space-y-3">
                 <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[var(--bg-secondary)]">
-                  <img
-                    src="/krishna_portrait.jpg"
-                    srcSet="/krishna_portrait_sm.jpg 400w, /krishna_portrait.jpg 640w"
-                    sizes="(max-width: 640px) 280px, 320px"
-                    alt="Krishna Maurya — Software Engineer"
-                    width={320}
-                    height={400}
-                    loading="eager"
-                    decoding="async"
-                    fetchPriority="high"
-                    className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
-                  />
+                  <picture>
+                    <source type="image/webp" srcSet="/krishna_portrait.webp" />
+                    <img
+                      src="/krishna_portrait.jpg"
+                      alt="Krishna Maurya — AI & Software Engineer"
+                      width={320}
+                      height={400}
+                      loading="eager"
+                      decoding="async"
+                      fetchPriority="high"
+                      className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
+                    />
+                  </picture>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
                   <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-black/75 backdrop-blur-md border border-white/15 flex items-center justify-between gap-2">
                     <div className="min-w-0">
@@ -316,7 +323,7 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
                   ))}
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
 
         </div>
@@ -359,18 +366,14 @@ export const Hero: React.FC<HeroProps> = ({ theme, accent, motionLevel }) => {
       <div className="relative z-10 flex justify-center pt-4 pb-12 sm:pb-2">
         <button
           type="button"
-          onClick={() => scrollTo('about')}
-          aria-label="Scroll to explore About section"
+          onClick={() => scrollTo('projects')}
+          aria-label="Scroll to explore Selected Work section"
           className="inline-flex flex-col items-center gap-1.5 text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--accent-ink)] transition-colors"
         >
           <span>SCROLL TO EXPLORE</span>
-          <motion.span
-            animate={motionLevel === 'full' ? { y: [0, 5, 0] } : undefined}
-            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-5 h-8 rounded-full border border-[var(--border-strong)] flex items-start justify-center p-1"
-          >
-            <span className="w-1 h-2 rounded-full bg-[var(--accent)]" />
-          </motion.span>
+          <span className="w-5 h-8 rounded-full border border-[var(--border-strong)] flex items-start justify-center p-1">
+            <span className={`w-1 h-2 rounded-full bg-[var(--accent)] ${motionLevel === 'full' ? 'animate-bounce' : ''}`} />
+          </span>
         </button>
       </div>
     </section>

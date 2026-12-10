@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark scroll-smooth overflow-x-hidden" data-accent="cyan" data-motion="full">
+<html lang="en" class="dark overflow-x-clip" data-accent="cyan" data-motion="full">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/km-icon.svg" />
@@ -9,9 +9,8 @@
     <link
       rel="preload"
       as="image"
-      href="/krishna_portrait.jpg"
-      imagesrcset="/krishna_portrait_sm.jpg 400w, /krishna_portrait.jpg 640w"
-      imagesizes="(max-width: 640px) 280px, 340px"
+      type="image/webp"
+      href="/krishna_portrait.webp"
       fetchpriority="high"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -50,38 +49,30 @@
 
     <title>Krishna Maurya | Software Engineer | AI, Flutter &amp; Full-Stack Developer</title>
     <meta name="description" content="Portfolio of Krishna Maurya — Software Engineer specializing in AI Engineering, Cross-Platform Mobile (Flutter), Backend Architecture (FastAPI, Node.js), and Full-Stack systems." />
-    <meta name="keywords" content="Krishna Maurya, Software Engineer, AI Engineer, Flutter Developer, Full Stack Developer, Python, FastAPI, React, LLM, RAG" />
     <meta name="author" content="Krishna Maurya" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://krishnamaurya.tech/" />
-    <meta property="og:title" content="Krishna Maurya | Software Engineer | AI &amp; Full-Stack Developer" />
+    <meta property="og:title" content="Krishna Maurya | Software Engineer | AI, Flutter &amp; Full-Stack Developer" />
     <meta property="og:description" content="Building Intelligent Products. Engineering Real-World Solutions. Explore AI pipelines, Flutter applications, and backend systems." />
     <meta property="og:image" content="https://krishnamaurya.tech/og-image.png" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://krishnamaurya.tech/" />
-    <meta name="twitter:title" content="Krishna Maurya | Software Engineer | AI &amp; Full-Stack Developer" />
+    <meta name="twitter:title" content="Krishna Maurya | Software Engineer | AI, Flutter &amp; Full-Stack Developer" />
     <meta name="twitter:description" content="Building Intelligent Products. Engineering Real-World Solutions." />
     <meta name="twitter:image" content="https://krishnamaurya.tech/og-image.png" />
 
-    <!-- Fonts (async non-render-blocking) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Self-hosted Hero Display Font Preload -->
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-      media="print"
-      onload="this.media='all'"
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/space-grotesk-latin-700-normal.woff2"
+      crossorigin
     />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-      />
-    </noscript>
 
     <!-- Schema.org JSON-LD -->
     <script type="application/ld+json">
@@ -94,7 +85,7 @@
           "name": "Krishna Maurya",
           "image": "https://krishnamaurya.tech/krishna_portrait.jpg",
           "jobTitle": "Software Engineer | AI, Flutter & Full-Stack Developer",
-          "description": "Software Engineer passionate about building intelligent, scalable and user-focused digital products across mobile, AI, and backend systems.",
+          "description": "Software Engineer building intelligent AI products, LLM/RAG pipelines, cross-platform Flutter applications, and scalable FastAPI/Node.js backend systems.",
           "email": "mailto:krishnamaurya2204@gmail.com",
           "url": "https://krishnamaurya.tech/",
           "sameAs": [
@@ -126,7 +117,7 @@
     }
     </script>
   </head>
-  <body class="bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-[var(--accent)]/25 selection:text-[var(--accent-ink)] antialiased overflow-x-hidden transition-colors duration-300">
+  <body class="bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-[var(--accent)]/25 selection:text-[var(--accent-ink)] antialiased overflow-x-clip transition-colors duration-300">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

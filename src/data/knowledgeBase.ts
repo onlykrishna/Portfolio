@@ -2,6 +2,7 @@ import { projects } from './projects';
 import { experiences } from './experience';
 import { skillCategories } from './skills';
 import { achievements } from './achievements';
+import { getContactEmail } from '../utils/contactInfo';
 
 export interface VerifiedIdentity {
   name: string;
@@ -50,7 +51,7 @@ export const PORTFOLIO_PROFILE: VerifiedIdentity = {
   summary:
     'Software Engineer building cross-platform Flutter applications, full-stack React/TypeScript/FastAPI/Node.js systems, and applied/on-device AI & RAG pipelines. Previously completed internships at Aeologic Technologies and Grazitti Interactive.',
   location: 'Noida & Chandigarh, India',
-  email: 'krishnamaurya2204@gmail.com',
+  email: getContactEmail(),
   website: 'https://krishnamaurya.tech/',
   github: 'https://github.com/onlykrishna',
   linkedin: 'https://www.linkedin.com/in/krishna-maurya-77650a22b/',

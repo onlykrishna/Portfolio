@@ -1,38 +1,69 @@
 import { useState, useEffect } from 'react';
 
-export function useActiveSection(sectionIds: string[], offset: number = 120): string {
+/**
+ * Tracks active visible section via IntersectionObserver to avoid synchronous
+ * offsetTop / scrollHeight forced reflows during scroll and initial hydration.
+ */
+export function useActiveSection(sectionIds: string[], _offset: number = 120): string {
   const [activeSection, setActiveSection] = useState<string>(sectionIds[0] || 'home');
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
+    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
 
-      // Bottom of page check
-      if (scrollY + windowHeight >= documentHeight - 50) {
-        setActiveSection(sectionIds[sectionIds.length - 1]);
-        return;
-      }
+    const visibleRatios = new Map<string, number>();
 
-      for (let i = sectionIds.length - 1; i >= 0; i--) {
-        const id = sectionIds[i];
-        const el = document.getElementById(id);
-        if (el) {
-          const top = el.offsetTop - offset;
-          if (scrollY >= top) {
-            setActiveSection(id);
-            break;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = (entry.target as HTMLElement).id;
+          if (!id) continue;
+          if (entry.isIntersecting) {
+            visibleRatios.set(id, entry.intersectionRatio);
+          } else {
+            visibleRatios.delete(id);
           }
         }
+
+        if (visibleRatios.size === 0) return;
+
+        // Pick section in page order with highest intersection visibility
+        let bestId = '';
+        let bestScore = -1;
+        for (const id of sectionIds) {
+          const score = visibleRatios.get(id);
+          if (score !== undefined && score > bestScore) {
+            bestScore = score;
+            bestId = id;
+          }
+        }
+        if (bestId) {
+          setActiveSection(bestId);
+        }
+      },
+      {
+        rootMargin: '-18% 0px -45% 0px',
+        threshold: [0, 0.1, 0.25, 0.5, 0.75],
+      }
+    );
+
+    const observeAll = () => {
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
+    observeAll();
 
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [sectionIds, offset]);
+    // Re-check if lazy sections mount dynamically
+    const mutation = new MutationObserver(() => observeAll());
+    mutation.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      mutation.disconnect();
+    };
+  }, [sectionIds]);
 
   return activeSection;
 }
