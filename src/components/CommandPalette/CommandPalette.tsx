@@ -372,6 +372,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     setSelectedIndex(0);
   }, [query, isOpen]);
 
+  // Capture trigger element strictly once when palette opens, restore cleanly on close
   useEffect(() => {
     if (!isOpen) {
       setQuery('');
@@ -380,6 +381,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      previousFocusRef.current?.focus?.();
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     requestAnimationFrame(() => {
       if (mode === 'terminal') {
         cliInputRef.current?.focus();
@@ -387,11 +397,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         inputRef.current?.focus();
       }
     });
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      previousFocusRef.current?.focus?.();
-    };
   }, [isOpen, mode]);
 
   useEffect(() => {
@@ -458,7 +463,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-start justify-center pt-[10vh] px-4 backdrop-blur-md"
+      className="fixed inset-0 z-[110] flex items-start justify-center pt-[10vh] px-4 md:backdrop-blur-sm"
       style={{ backgroundColor: 'var(--modal-backdrop)' }}
       role="dialog"
       aria-modal="true"

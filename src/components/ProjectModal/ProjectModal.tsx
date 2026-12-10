@@ -30,8 +30,11 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
+  const isOpen = Boolean(project);
+
+  // Capture trigger focus strictly once on open and restore cleanly on close
   useEffect(() => {
-    if (!project) return;
+    if (!isOpen) return;
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
@@ -40,6 +43,19 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
     requestAnimationFrame(() => {
       closeButtonRef.current?.focus();
     });
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      previousFocusRef.current?.focus();
+    };
+  }, [isOpen]);
+
+  // Reset scroll to top inside modal & bind Escape + focus trap while open
+  useEffect(() => {
+    if (!isOpen) return;
+    if (dialogRef.current) {
+      dialogRef.current.scrollTop = 0;
+    }
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -66,13 +82,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
     };
 
     window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-      previousFocusRef.current?.focus();
-    };
-  }, [project, onClose]);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, project?.id, onClose]);
 
   if (!project) return null;
 
@@ -82,7 +93,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto backdrop-blur-xl"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto md:backdrop-blur-md"
       style={{ backgroundColor: 'var(--modal-backdrop)' }}
       role="dialog"
       aria-modal="true"

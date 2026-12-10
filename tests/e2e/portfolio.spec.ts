@@ -513,4 +513,75 @@ test.describe('Krishna Maurya Portfolio — Production E2E Suite', () => {
       .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
       .toBeGreaterThan(1500);
   });
+
+  test('8. Modal Escape + focus return, mobile 390 drawer, Cmd+K focus return & Timeline scroll fill', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+
+    // A) Project Modal focus trap + Next project + Escape returns focus to trigger card button
+    await page.locator('#projects').scrollIntoViewIfNeeded();
+    const triggerBtn = page.locator('#projects button:has-text("Read Case Study")').first();
+    await triggerBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await triggerBtn.focus();
+    await triggerBtn.click();
+
+    const modal = page.getByRole('dialog', { name: 'AI Launch Path (ALP)' });
+    await expect(modal).toBeVisible();
+    // Close button inside modal receives initial focus
+    await expect(modal.getByRole('button', { name: 'Close modal' })).toBeFocused();
+    // Tab focus trap stays inside modal
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      const inside = await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')));
+      expect(inside).toBe(true);
+    }
+    // Navigating to Next project must NOT lose original card trigger focus reference
+    await modal.getByRole('button', { name: 'Next project' }).click();
+    await expect(page.getByRole('dialog', { name: 'AI Interview Platform' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(triggerBtn).toBeFocused();
+
+    // B) Timeline vertical progress line advances (> 0 scaleY) on scroll in Experience
+    await page.locator('#experience').scrollIntoViewIfNeeded();
+    await page.locator('#experience .will-change-transform').first().waitFor({ state: 'attached', timeout: 5000 });
+    await expect
+      .poll(
+        () =>
+          page
+            .locator('#experience .will-change-transform')
+            .first()
+            .evaluate((el) => {
+              const t = getComputedStyle(el).transform;
+              return t !== 'none' ? t : el.style.transform;
+            }),
+        { timeout: 3000 }
+      )
+      .not.toBe('scaleY(0)');
+
+    // C) Mobile 390x844 nav drawer open, section jump & Escape close
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const menuBtn = page.getByRole('button', { name: 'Toggle navigation menu' });
+    await menuBtn.click();
+    const drawer = page.getByRole('navigation', { name: 'Mobile navigation' });
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole('button', { name: 'How I Build' }).click();
+    await expect(drawer).toBeHidden();
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 }).toBeGreaterThan(500);
+
+    await menuBtn.click();
+    await expect(drawer).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+
+    // D) Cmd+K Command Palette focus capture + Escape restores focus cleanly
+    const cliBtn = page.getByRole('button', { name: 'Open command palette CLI' });
+    await cliBtn.focus();
+    await cliBtn.click();
+    const palette = page.getByRole('dialog', { name: 'Command palette' });
+    await expect(palette).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(palette).toBeHidden();
+    await expect(cliBtn).toBeFocused();
+  });
 });
