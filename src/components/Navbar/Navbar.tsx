@@ -35,6 +35,7 @@ interface NavbarProps {
   motionLevel: MotionLevel;
   onSetMotionLevel: (level: MotionLevel) => void;
   onOpenCommandPalette: () => void;
+  onPrefetchCommandPalette?: () => void;
   onNavigate?: (sectionId: string) => void;
 }
 
@@ -65,6 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   motionLevel,
   onSetMotionLevel,
   onOpenCommandPalette,
+  onPrefetchCommandPalette,
   onNavigate,
 }) => {
   const scrollProgress = useScrollProgress();
@@ -207,6 +209,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenCommandPalette}
+                onMouseEnter={onPrefetchCommandPalette}
+                onFocus={onPrefetchCommandPalette}
+                onTouchStart={onPrefetchCommandPalette}
                 data-cursor-label="CMD+K"
                 className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent-ink)] bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-accent)] transition-colors"
                 aria-label="Open command palette CLI"

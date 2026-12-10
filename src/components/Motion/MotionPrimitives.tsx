@@ -180,10 +180,13 @@ export const SplitTextReveal: React.FC<SplitTextRevealProps> = ({
       return;
     }
 
+    const fallbackTimer = window.setTimeout(() => setRevealed(true), 450);
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
           setRevealed(true);
+          window.clearTimeout(fallbackTimer);
           observer.disconnect();
         }
       },
@@ -191,7 +194,10 @@ export const SplitTextReveal: React.FC<SplitTextRevealProps> = ({
     );
     observer.observe(el);
 
-    return () => observer.disconnect();
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      observer.disconnect();
+    };
   }, [isStatic]);
 
   if (isStatic) {
@@ -201,27 +207,26 @@ export const SplitTextReveal: React.FC<SplitTextRevealProps> = ({
   const words = text.split(' ');
 
   return (
-    <span
-      ref={containerRef}
-      className={`inline-flex flex-wrap gap-x-[0.26em] ${className}`}
-      aria-label={text}
-    >
-      {words.map((word, idx) => (
-        <span key={`${word}-${idx}`} className="inline-block overflow-hidden align-bottom" aria-hidden="true">
-          <motion.span
-            className="inline-block"
-            initial={{ y: '65%', opacity: 0 }}
-            animate={revealed ? { y: '0%', opacity: 1 } : { y: '65%', opacity: 0 }}
-            transition={{
-              duration: 0.5,
-              delay: Math.min(idx * 0.045, 0.22),
-              ease: SPRING_EASE,
-            }}
-          >
-            {word}
-          </motion.span>
-        </span>
-      ))}
+    <span className={`inline-flex flex-wrap gap-x-[0.26em] ${className}`}>
+      <span className="sr-only">{text}</span>
+      <span ref={containerRef} aria-hidden="true" className="inline-flex flex-wrap gap-x-[0.26em]">
+        {words.map((word, idx) => (
+          <span key={`${word}-${idx}`} className="inline-block overflow-hidden align-bottom">
+            <motion.span
+              className="inline-block"
+              initial={{ y: '65%', opacity: 0 }}
+              animate={revealed ? { y: '0%', opacity: 1 } : { y: '65%', opacity: 0 }}
+              transition={{
+                duration: 0.5,
+                delay: Math.min(idx * 0.045, 0.22),
+                ease: SPRING_EASE,
+              }}
+            >
+              {word}
+            </motion.span>
+          </span>
+        ))}
+      </span>
     </span>
   );
 };

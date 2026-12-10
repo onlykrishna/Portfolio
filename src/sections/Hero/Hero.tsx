@@ -27,6 +27,7 @@ interface HeroProps {
   accent: AccentColor;
   motionLevel: MotionLevel;
   onOpenTerminal?: () => void;
+  onPrefetchCommandPalette?: () => void;
   onNavigate?: (id: string) => void;
 }
 
@@ -49,6 +50,7 @@ export const Hero: React.FC<HeroProps> = ({
   accent,
   motionLevel,
   onOpenTerminal,
+  onPrefetchCommandPalette,
   onNavigate,
 }) => {
   const [roleIndex, setRoleIndex] = useState(0);
@@ -276,6 +278,9 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 type="button"
                 onClick={() => (onOpenTerminal ? onOpenTerminal() : scrollTo('contact'))}
+                onMouseEnter={onPrefetchCommandPalette}
+                onFocus={onPrefetchCommandPalette}
+                onTouchStart={onPrefetchCommandPalette}
                 className="inline-flex items-center gap-1.5 hover:text-[var(--accent-ink)] transition-colors"
               >
                 <TerminalIcon className="w-3.5 h-3.5" />

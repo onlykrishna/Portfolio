@@ -147,7 +147,7 @@ export const Expertise: React.FC<ExpertiseProps> = ({
   return (
     <section
       id="how-i-build"
-      className="py-20 sm:py-28 bg-[var(--bg-primary)]/75 relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
+      className="py-20 sm:py-28 bg-[var(--bg-primary)]/45 relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-x-clip"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -201,16 +201,54 @@ export const Expertise: React.FC<ExpertiseProps> = ({
           {/* Left: Interactive 3D Skill Orbit Stage + Accessible Cluster/Skill Directory (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
 
-            {/* Interactive 3D Skill Orbit Viewport (paired with persistent 5-cluster R3F background) */}
-            <div className="relative rounded-3xl border border-[var(--border-accent)] bg-[var(--bg-card)]/35 backdrop-blur-sm p-5 sm:p-6 overflow-hidden glow-card space-y-5">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
-                <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)] font-semibold">
-                  <Orbit className={`w-3.5 h-3.5 text-[var(--accent-ink)] ${isStatic ? '' : 'animate-spin [animation-duration:18s]'}`} />
-                  3D SKILL ORBIT // SELECT CLUSTER
-                </span>
-                <span className="text-[var(--accent-ink)]">
-                  ACTIVE: {selectedNode.label.toUpperCase()}
-                </span>
+            {/* Interactive 3D Skill Orbit Viewport (paired with persistent 5-cluster R3F background + visible mini orbit indicator) */}
+            <div className="relative rounded-3xl border border-[var(--border-accent)] bg-[var(--bg-card)]/85 backdrop-blur-md p-5 sm:p-6 overflow-hidden glow-card space-y-5">
+              <div className="flex items-center justify-between gap-4 flex-wrap">
+                <div className="space-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--text-primary)] font-semibold">
+                    <Orbit className={`w-3.5 h-3.5 text-[var(--accent-ink)] ${isStatic ? '' : 'animate-spin [animation-duration:18s]'}`} />
+                    3D SKILL ORBIT // SELECT CLUSTER
+                  </span>
+                  <span className="block text-[11px] font-mono text-[var(--accent-ink)]">
+                    ACTIVE: {selectedNode.label.toUpperCase()}
+                  </span>
+                </div>
+
+                {/* Live Mini 5-Cluster Orbital Indicator (clear visual feedback across all devices/themes) */}
+                <div
+                  className="relative w-20 h-20 rounded-full border border-[var(--border-accent)] bg-[var(--bg-secondary)]/85 flex items-center justify-center shrink-0"
+                  aria-hidden="true"
+                >
+                  <div className="w-12 h-12 rounded-full border border-dashed border-[var(--border-strong)] flex items-center justify-center">
+                    <span
+                      className="w-3 h-3 rounded-full transition-colors duration-300"
+                      style={{
+                        backgroundColor: CLUSTER_META[selectedNode.group].hex,
+                        boxShadow: `0 0 12px ${CLUSTER_META[selectedNode.group].hex}`,
+                      }}
+                    />
+                  </div>
+                  {DOMAIN_GROUPS.map((g) => {
+                    const rad = (g.angleDeg * Math.PI) / 180;
+                    const r = 30;
+                    const x = Math.cos(rad) * r;
+                    const y = Math.sin(rad) * r;
+                    const isActive = activeGroup === g.id || selectedNode.group === g.id;
+                    const meta = CLUSTER_META[g.id];
+                    return (
+                      <span
+                        key={`mini-${g.id}`}
+                        className="absolute w-3 h-3 rounded-full transition-all duration-300"
+                        style={{
+                          transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${isActive ? 1.35 : 0.9})`,
+                          backgroundColor: meta.hex,
+                          opacity: isActive ? 1 : 0.45,
+                          boxShadow: isActive ? `0 0 10px ${meta.hex}` : 'none',
+                        }}
+                      />
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Accessible Orbital Cluster Grid (non-overlapping across all breakpoints) */}

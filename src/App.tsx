@@ -20,8 +20,10 @@ import { PortfolioAssistant } from './components/PortfolioAssistant/PortfolioAss
 import { afterLoadIdle } from './utils/networkHints';
 import { ClusterId, sceneRigState } from './components/HeroScene3D/sceneRigState';
 
+const loadCommandPalette = () => import('./components/CommandPalette/CommandPalette');
+
 const CommandPalette = lazy(() =>
-  import('./components/CommandPalette/CommandPalette').then((m) => ({ default: m.CommandPalette }))
+  loadCommandPalette().then((m) => ({ default: m.CommandPalette }))
 );
 
 const SECTION_IDS = [
@@ -95,6 +97,8 @@ export const App: React.FC = () => {
         smoothScrollRef.current = mod;
         cleanup = mod.initSmoothScroll(prefersReduced);
       });
+      // Prefetch lazy CommandPalette after load + idle so first open is <200 ms on mobile
+      loadCommandPalette().catch(() => {});
     }, 500);
 
     return () => {
@@ -246,6 +250,9 @@ export const App: React.FC = () => {
           motionLevel={motionLevel}
           onSetMotionLevel={setMotionLevel}
           onOpenCommandPalette={() => openPalette('search')}
+          onPrefetchCommandPalette={() => {
+            loadCommandPalette().catch(() => {});
+          }}
           onNavigate={scrollToSection}
         />
 
@@ -271,6 +278,9 @@ export const App: React.FC = () => {
             accent={accent}
             motionLevel={motionLevel}
             onOpenTerminal={() => openPalette('terminal')}
+            onPrefetchCommandPalette={() => {
+              loadCommandPalette().catch(() => {});
+            }}
             onNavigate={scrollToSection}
           />
 

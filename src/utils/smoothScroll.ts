@@ -51,8 +51,8 @@ export function initSmoothScroll(reducedMotion: boolean): () => void {
 
           sceneRigState.morphFactor = Math.max(0, enterBuild - exitBuild * 0.55);
           sceneRigState.sectionDim = Math.max(
-            0,
-            enterWork * 0.84 - (enterBuild - exitBuild) * 0.42
+            0.05,
+            enterWork * 0.84 - (enterBuild - exitBuild) * 0.72
           );
           sceneRigState.camZ = 7.8 + enterWork * 0.7 - enterBuild * 1.45 + exitBuild * 1.65;
           sceneRigState.camX = -enterWork * 0.45 + enterBuild * 0.85 - exitBuild * 0.4;
