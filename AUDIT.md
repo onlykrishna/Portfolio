@@ -153,6 +153,14 @@ Because live CDN/server TTFB varies across runs, both `main` (`2ec893f`) and `fe
   - Mobile `390×844` (`4x CPU / Slow 4G`): **`60.0 FPS`** avg (`59.5 FPS` min); `2` long tasks totaling **`325 ms`** (**TBT `225 ms`**, `-85 ms` vs Pre-3b); `ProjectModal` **`190.2 ms`**, first lazy `Cmd+K` palette **`396.4 ms`**.
 - **3b Bundle Sizes**: Initial critical JS gzip **`161.75 kB`** (`index` `93.67 kB` + `motion-vendor` `62.44 kB` + `icons` `5.64 kB`); lazy `HeroScene3D` **`240.48 kB` gzip** (`<= 300 kB`); lazy `smoothScroll` **`52.80 kB` gzip**.
 
+### Phase 3c Final Measurement (Self-Hosted WOFF2 Fonts + `framer-motion` Removed)
+- **Chrome DevTools (`390×844` Mobile)**: Unthrottled LCP **`115 ms`** (`CLS 0.00`), Throttled (`4x CPU / Slow 4G`) LCP **`1,609 ms`**, CLS **`0.00`**, ForcedReflow **`46 ms`**, DOM **`297`** elements; Lighthouse Accessibility **`100`**, Best Practices **`100`**, SEO **`100`**; **`0`** third-party Google Font requests.
+- **Slow 4G Waterfall (`390×844`, `4x CPU`)**: Self-hosted hero font `/fonts/space-grotesk-latin-700-normal.woff2` completed **`608.9 ms`**, portrait WebP completed **`694.5 ms`** (LCP **`712 ms`**), `window.loadEventEnd` **`1,535.4 ms`**, deferred `HeroScene3D` started **`1,669.3 ms`**, `smoothScroll` started **`1,679.1 ms`**.
+- **FPS, Long Tasks, TBT & INP (`3c`)**:
+  - Desktop `1440×900` (`1x CPU`): **`59.3 FPS`** avg (`29.9 FPS` min); `Cmd+K` palette **`161.9 ms`**.
+  - Mobile `390×844` (`4x CPU / Slow 4G`): **`60.0 FPS`** avg (`59.5 FPS` min); **`1` long task totaling `258 ms`** (**TBT `208 ms`**, down `-17 ms` vs `3b` and `-102 ms` vs `Pre-3b`); `ProjectModal` **`143.9 ms`**, prefetched `Cmd+K` palette **`271.4 ms`** (`4x CPU`).
+- **3c Final Bundle Sizes**: Initial critical JS gzip **`102.63 kB`** (`index` `94.25 kB` + `icons` `8.38 kB`; **`-59.12 kB` gzip** via `framer-motion` removal); lazy `HeroScene3D` **`240.46 kB` gzip** (`<= 300 kB`); lazy `smoothScroll` **`52.78 kB` gzip**; lazy `CommandPalette` **`5.67 kB` gzip**.
+
 ### Root Cause Investigation of 589 ms Forced Reflow (Documented for Phase 3)
 Code inspection & scroll/mount profiling identified four stacked causes behind the baseline `265–589 ms` Forced Reflow + `559 ms` style recalculation:
 1. **`WaveText.tsx` DOM inflation (~1,500–2,000 extra `<span>` nodes):** Wrapping every character of nav/button labels in 4 nested spans inflated total DOM nodes to `3,281`, making initial CSS style resolution inspect `5,784` elements. *(Resolved in Phase 2 by simplifying `WaveText` to a single accessible inline element.)*

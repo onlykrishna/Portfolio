@@ -27,5 +27,6 @@ Please provide answers to the items below when convenient. Safe `TODO:` placehol
 4. **Resume PDF (`public/Krishna_Maurya_Resume.pdf`)**
    - *Question:* Is [Krishna_Maurya_Resume.pdf](file:///Users/aeo/StudioProjects/Personal/Portfolio/public/Krishna_Maurya_Resume.pdf) (`106 KB`, dated Nov 2026) up to date with your Associate Software Engineer title and latest AI / Flutter projects, or would you like to replace it with an updated PDF?
 
-5. **3D Hero Element Preference (Phase 3)**
-   - *Question:* Beyond the R3F neural-network constellation + scroll-driven cluster morphing, do you want a subtle low-poly 3D glass smartphone / neural node centerpiece wireframe (no heavy `.glb` asset bloat), or keep the clean geometric constellation + your real portrait?
+5. **3D Hero Decision & Scope Notes (Phase 3 Completed)**
+   - Per your Phase 3c direction, the skippable intro overlay and optional external `.glb` hero model were skipped; the site uses a single lean lazy R3F neural constellation (`InstancedMesh` + `LineSegments` + additive glow sprites) paired with your WebP portrait (`20.7 KB`).
+   - Confirm whether you have any preferred preview hosting target (`Vercel` preview, `Cloudflare Pages` branch preview, or `Netlify` preview) for testing `feat/3d-portfolio` live before merging.
