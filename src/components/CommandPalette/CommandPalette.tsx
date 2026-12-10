@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
   Compass,
@@ -20,7 +19,6 @@ import { projects } from '../../data/projects';
 import { experiences } from '../../data/experience';
 import { Project } from '../../types';
 import { AccentColor, ThemeMode } from '../../hooks/useTheme';
-import { SPRING_EASE } from '../Motion/MotionPrimitives';
 import { getContactEmail } from '../../utils/contactInfo';
 
 export type PaletteMode = 'search' | 'terminal';
@@ -456,25 +454,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     }
   };
 
-  return (
-    <AnimatePresence>
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-[110] flex items-start justify-center pt-[10vh] px-4 backdrop-blur-md"
-          style={{ backgroundColor: 'var(--modal-backdrop)' }}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Command palette"
-        >
-          <div className="fixed inset-0 -z-10" onClick={onClose} aria-hidden="true" />
+  if (!isOpen) return null;
 
-          <motion.div
-            initial={{ opacity: 0, y: -12, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.97 }}
-            transition={{ duration: 0.18, ease: SPRING_EASE }}
-            className="w-full max-w-2xl rounded-2xl bg-[var(--bg-card)] border border-[var(--border-strong)] shadow-2xl overflow-hidden"
-          >
+  return (
+    <div
+      className="fixed inset-0 z-[110] flex items-start justify-center pt-[10vh] px-4 backdrop-blur-md"
+      style={{ backgroundColor: 'var(--modal-backdrop)' }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command palette"
+    >
+      <div className="fixed inset-0 -z-10" onClick={onClose} aria-hidden="true" />
+
+      <div className="w-full max-w-2xl rounded-2xl bg-[var(--bg-card)] border border-[var(--border-strong)] shadow-2xl overflow-hidden animate-modal-enter">
             {/* Header Bar with Mode Switcher */}
             <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-[var(--bg-secondary)] border-b border-[var(--border-subtle)]">
               <div className="flex items-center gap-1 p-0.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)]" role="tablist">
@@ -666,9 +658,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 </form>
               </div>
             )}
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+      </div>
+    </div>
   );
 };

@@ -1,5 +1,4 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDown,
   Download,
@@ -13,7 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { WaveText } from '../../components/WaveText/WaveText';
-import { Magnetic, SPRING_EASE } from '../../components/Motion/MotionPrimitives';
+import { Magnetic } from '../../components/Motion/MotionPrimitives';
 import { AccentColor, MotionLevel, ResolvedTheme } from '../../hooks/useTheme';
 import { getMailtoHref } from '../../utils/contactInfo';
 import { requestMountSection } from '../../components/Common/LazySection';
@@ -158,12 +157,7 @@ export const Hero: React.FC<HeroProps> = ({
           {/* Left Column: AI-First Identity & CTAs (7 cols) */}
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
             {/* Live Status Pill */}
-            <motion.div
-              initial={motionLevel === 'minimal' ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: SPRING_EASE }}
-              className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-surface border border-[var(--border-subtle)] shadow-sm"
-            >
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-surface border border-[var(--border-subtle)] shadow-sm">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent)]" />
@@ -171,7 +165,7 @@ export const Hero: React.FC<HeroProps> = ({
               <span className="text-xs font-mono text-[var(--text-primary)] tracking-wide font-medium">
                 AI &amp; Software Engineer · Aeologic Technologies
               </span>
-            </motion.div>
+            </div>
 
             {/* Single Semantic H1 with Gradient Reveal */}
             <div className="space-y-3">
@@ -179,30 +173,19 @@ export const Hero: React.FC<HeroProps> = ({
                 // AI Engineering · End-to-End Delivery
               </p>
 
-              <motion.h1
-                initial={motionLevel === 'full' ? { opacity: 0, y: 14 } : false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: SPRING_EASE }}
-                className="font-display text-[clamp(2.25rem,7vw,4.5rem)] font-bold tracking-tight leading-[1.04]"
-              >
+              <h1 className="font-display text-[clamp(2.25rem,7vw,4.5rem)] font-bold tracking-tight leading-[1.04]">
                 <span className="animate-gradient-text">Krishna Maurya</span>
-              </motion.h1>
+              </h1>
 
               {/* Dynamic Rotating Role Subtitle */}
               <div className="min-h-[2.75rem] flex items-center justify-center lg:justify-start">
                 <span className="font-mono text-sm sm:text-lg text-[var(--accent-ink)] mr-2 font-bold shrink-0">&gt;</span>
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={ROTATING_TITLES[roleIndex]}
-                    initial={motionLevel === 'minimal' ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.28, ease: SPRING_EASE }}
-                    className="font-mono text-[clamp(0.875rem,3vw,1.25rem)] font-semibold text-[var(--text-primary)] leading-snug"
-                  >
-                    {ROTATING_TITLES[roleIndex]}
-                  </motion.span>
-                </AnimatePresence>
+                <span
+                  key={ROTATING_TITLES[roleIndex]}
+                  className="font-mono text-[clamp(0.875rem,3vw,1.25rem)] font-semibold text-[var(--text-primary)] leading-snug animate-modal-enter"
+                >
+                  {ROTATING_TITLES[roleIndex]}
+                </span>
                 <span className="inline-block w-2 h-4 sm:h-5 bg-[var(--accent)] animate-pulse ml-1.5 shrink-0" aria-hidden="true" />
               </div>
             </div>
@@ -291,12 +274,7 @@ export const Hero: React.FC<HeroProps> = ({
 
           {/* Right Column: Layered Glass Portrait & Docked Stack Matrix (5 cols) */}
           <div className="lg:col-span-5 flex flex-col items-center">
-            <motion.div
-              initial={motionLevel === 'minimal' ? false : { opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.45, delay: 0.08, ease: SPRING_EASE }}
-              className="relative w-full max-w-[320px] sm:max-w-[340px]"
-            >
+            <div className="relative w-full max-w-[320px] sm:max-w-[340px]">
               {/* Subtle Glowing Ring */}
               <div
                 className="absolute -inset-2 rounded-[2rem] opacity-30 blur-2xl pointer-events-none"
@@ -345,7 +323,7 @@ export const Hero: React.FC<HeroProps> = ({
                   ))}
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
 
         </div>
@@ -393,13 +371,9 @@ export const Hero: React.FC<HeroProps> = ({
           className="inline-flex flex-col items-center gap-1.5 text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--accent-ink)] transition-colors"
         >
           <span>SCROLL TO EXPLORE</span>
-          <motion.span
-            animate={motionLevel === 'full' ? { y: [0, 5, 0] } : undefined}
-            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-5 h-8 rounded-full border border-[var(--border-strong)] flex items-start justify-center p-1"
-          >
-            <span className="w-1 h-2 rounded-full bg-[var(--accent)]" />
-          </motion.span>
+          <span className="w-5 h-8 rounded-full border border-[var(--border-strong)] flex items-start justify-center p-1">
+            <span className={`w-1 h-2 rounded-full bg-[var(--accent)] ${motionLevel === 'full' ? 'animate-bounce' : ''}`} />
+          </span>
         </button>
       </div>
     </section>

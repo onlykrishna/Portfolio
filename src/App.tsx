@@ -1,5 +1,4 @@
 import React, { Suspense, lazy, useEffect, useRef, useState, useCallback } from 'react';
-import { MotionConfig } from 'framer-motion';
 import { useActiveSection } from './hooks/useActiveSection';
 import { useTheme } from './hooks/useTheme';
 import { projects } from './data/projects';
@@ -221,7 +220,6 @@ export const App: React.FC = () => {
   );
 
   return (
-    <MotionConfig reducedMotion={motionLevel === 'minimal' ? 'always' : 'user'}>
       <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] relative overflow-x-clip selection:bg-[var(--accent)]/25 selection:text-[var(--accent-ink)] transition-colors duration-300">
         <a
           href="#home"
@@ -346,7 +344,6 @@ export const App: React.FC = () => {
         {/* Grounded AI Portfolio Assistant */}
         <PortfolioAssistant />
       </div>
-    </MotionConfig>
   );
 };
 

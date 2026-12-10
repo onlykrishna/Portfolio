@@ -1,9 +1,8 @@
-import React, { useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
 import { experiences } from '../../data/experience';
 import { Calendar, MapPin, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
 import { MotionLevel } from '../../hooks/useTheme';
-import { SPRING_EASE } from '../Motion/MotionPrimitives';
+import { Reveal } from '../Motion/MotionPrimitives';
 
 interface TimelineProps {
   motionLevel: MotionLevel;
@@ -17,17 +16,39 @@ function getCompanyMonogram(company: string): string {
 
 export const Timeline: React.FC<TimelineProps> = ({ motionLevel }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const fillLineRef = useRef<HTMLDivElement | null>(null);
   const [expandedMap, setExpandedMap] = useState<Record<string, boolean>>({
     'aeologic-associate': true,
     'aeologic-trainee': true,
   });
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start 0.75', 'end 0.85'],
-  });
+  useEffect(() => {
+    if (motionLevel === 'minimal') {
+      if (fillLineRef.current) fillLineRef.current.style.transform = 'scaleY(1)';
+      return;
+    }
 
-  const lineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
+    let rafId = 0;
+    const updateLine = () => {
+      rafId = 0;
+      if (!containerRef.current || !fillLineRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const start = window.innerHeight * 0.78;
+      const progress = Math.max(0, Math.min(1, (start - rect.top) / Math.max(1, rect.height)));
+      fillLineRef.current.style.transform = `scaleY(${progress.toFixed(3)})`;
+    };
+
+    const schedule = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateLine);
+    };
+
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', schedule);
+    };
+  }, [motionLevel]);
 
   const toggleExpand = (id: string) => {
     setExpandedMap((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -42,13 +63,10 @@ export const Timeline: React.FC<TimelineProps> = ({ motionLevel }) => {
       />
 
       {/* Scroll-Driven Progressive Fill Line */}
-      <motion.div
-        style={
-          motionLevel === 'minimal'
-            ? { scaleY: 1, originY: 0 }
-            : { scaleY: lineScaleY, originY: 0 }
-        }
-        className="absolute left-3 sm:left-4 top-2 bottom-2 w-[2px] rounded-full bg-gradient-to-b from-[var(--accent)] to-[var(--accent-2)]"
+      <div
+        ref={fillLineRef}
+        style={{ transform: motionLevel === 'minimal' ? 'scaleY(1)' : 'scaleY(0)', transformOrigin: 'top' }}
+        className="absolute left-3 sm:left-4 top-2 bottom-2 w-[2px] rounded-full bg-gradient-to-b from-[var(--accent)] to-[var(--accent-2)] will-change-transform"
         aria-hidden="true"
       />
 
@@ -59,12 +77,11 @@ export const Timeline: React.FC<TimelineProps> = ({ motionLevel }) => {
           : exp.responsibilities.slice(0, 2);
 
         return (
-          <motion.div
+          <Reveal
             key={exp.id}
-            initial={motionLevel === 'minimal' ? false : { opacity: 0, x: -16 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.5, delay: motionLevel === 'full' ? index * 0.08 : 0, ease: SPRING_EASE }}
+            motionLevel={motionLevel}
+            direction="left"
+            delay={motionLevel === 'full' ? Math.min(index * 0.05, 0.12) : 0}
             className="relative group"
           >
             {/* Animated Company Monogram Node */}
@@ -168,7 +185,7 @@ export const Timeline: React.FC<TimelineProps> = ({ motionLevel }) => {
                 ))}
               </div>
             </div>
-          </motion.div>
+          </Reveal>
         );
       })}
     </div>

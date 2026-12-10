@@ -48,7 +48,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'motion-vendor': ['framer-motion'],
           icons: ['lucide-react'],
         },
       },

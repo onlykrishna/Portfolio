@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useScrollProgress } from '../../hooks/useScrollProgress';
 import {
   AccentColor,
@@ -22,7 +21,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { WaveText } from '../WaveText/WaveText';
-import { SPRING_EASE } from '../Motion/MotionPrimitives';
 import { requestMountSection } from '../Common/LazySection';
 
 interface NavbarProps {
@@ -191,10 +189,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }`}
                   >
                     {isActive && (
-                      <motion.span
-                        layoutId="nav-active-pill"
-                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                        className="absolute inset-0 rounded-full bg-[var(--accent)] shadow-glow-sm -z-10"
+                      <span
+                        className="absolute inset-0 rounded-full bg-[var(--accent)] shadow-glow-sm -z-10 transition-opacity duration-200"
+                        aria-hidden="true"
                       />
                     )}
                     <span className="relative z-10">{link.label}</span>
@@ -235,15 +232,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <SlidersHorizontal className="w-4 h-4" />
                 </button>
 
-                <AnimatePresence>
-                  {isPrefsOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                      transition={{ duration: 0.2, ease: SPRING_EASE }}
-                      className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-1.5rem))] p-4 rounded-2xl glass-surface border border-[var(--border-strong)] shadow-2xl space-y-4 z-50"
-                    >
+                {isPrefsOpen && (
+                  <div className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-1.5rem))] p-4 rounded-2xl glass-surface border border-[var(--border-strong)] shadow-2xl space-y-4 z-50 animate-modal-enter">
                       <div className="space-y-2">
                         <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)] font-semibold block">
                           Theme Mode
@@ -324,9 +314,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                           ))}
                         </div>
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                  </div>
+                )}
               </div>
 
               {/* Quick Theme Toggle */}
@@ -397,17 +386,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Mobile & Tablet Navigation Drawer */}
-          <AnimatePresence>
-            {isMobileMenuOpen && (
-              <motion.nav
-                id="mobile-nav-drawer"
-                aria-label="Mobile navigation"
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.22, ease: SPRING_EASE }}
-                className="xl:hidden mt-2 p-4 rounded-2xl glass-surface border border-[var(--border-subtle)] shadow-2xl space-y-3"
-              >
+          {isMobileMenuOpen && (
+            <nav
+              id="mobile-nav-drawer"
+              aria-label="Mobile navigation"
+              className="xl:hidden mt-2 p-4 rounded-2xl glass-surface border border-[var(--border-subtle)] shadow-2xl space-y-3 animate-modal-enter"
+            >
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {NAV_LINKS.map((link) => {
                     const isActive = activeSection === link.id;
@@ -446,9 +430,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <ArrowUpRight className="w-4 h-4" />
                   </button>
                 </div>
-              </motion.nav>
-            )}
-          </AnimatePresence>
+            </nav>
+          )}
         </div>
       </header>
     </>
